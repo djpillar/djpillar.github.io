@@ -49,6 +49,7 @@ h2{font:400 22px 'Black Han Sans',sans-serif;margin:6px 0 12px}
 .st button{background:#ff4a6a;color:#fff;font-weight:900;padding:10px 14px;font-size:15px;flex:none}
 .st.done button{background:#2f6d4a}
 .st.lock{opacity:.4}.st.lock button{background:#33334a;color:#888;cursor:not-allowed}
+.autoBtn{background:linear-gradient(90deg,#2fbf71,#00b4d8);color:#fff;font-weight:900;padding:14px;font-size:17px;border-radius:14px}
 .reset{margin-top:28px;background:#2a1520;color:#ff8aa0;padding:10px 14px;font-weight:700}
 .onTop{display:flex;gap:14px;flex-wrap:wrap}
 .qrBox,.meBox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -91,7 +92,7 @@ h2{font:400 22px 'Black Han Sans',sans-serif;margin:6px 0 12px}
    <div class="meBox"><canvas id="onAv" width="150" height="170"></canvas>
     <label>내 이름 <input id="onNick" maxlength="12"></label>
     <button id="onOutfit">👕 옷 랜덤 바꾸기</button>
-    <small id="onMe"></small></div>
+    <small id="onMe"></small><small id="onCloud" style="color:#7dffb0"></small></div>
   </div>
   <h2 style="margin-top:18px">🏆 랭킹 · 친구와 대결</h2>
   <p class="hint">🟢는 지금 접속 중이에요. ⚔️ 대결을 누르면 내 팀과 친구 팀이 싸워요. 친구가 꺼져 있어도 저장된 팀과 싸울 수 있어요.</p>
@@ -99,7 +100,7 @@ h2{font:400 22px 'Black Han Sans',sans-serif;margin:6px 0 12px}
  </div></section>
  <section class="page" id="pStage">
   <h2>⚔️ 스테이지</h2>
-  <p class="hint">랜덤한 옷을 입은 AI 플레이어가 그 스테이지 등급의 캐릭터 3명을 랜덤으로 골라서(같은 캐릭터 여러 명도 가능) 움직이며 싸워요. 첫 번째 스테이지만 2배 약하게 나오고, 그다음부터는 원래 세기 그대로 나와요. 이기면 1스테이지 100원, 2스테이지 200원… 스테이지마다 보상이 2배씩 늘어요.</p>
+  <p class="hint">🔁 자동 스테이지를 켜면 이기면 다음 스테이지로 가고, 지면 그 바로 전 스테이지를 계속 반복해서 깨면서 돈을 모아요. 더 센 캐릭터를 뽑은 뒤 자동 스테이지를 다시 시작하면 또 위로 올라가요. 영역전개도 알아서 써요.<br>랜덤한 옷을 입은 AI 플레이어가 그 스테이지 등급의 캐릭터 3명을 랜덤으로 골라서(같은 캐릭터 여러 명도 가능) 움직이며 싸워요. 첫 번째 스테이지만 2배 약하게 나오고, 그다음부터는 원래 세기 그대로 나와요. 이기면 1스테이지 100원, 2스테이지 200원… 스테이지마다 보상이 2배씩 늘어요.</p>
   <div class="stages" id="stages"></div>
  </section>
 </div>
@@ -242,7 +243,7 @@ let S;
 function fresh(){return{money:100,own:{},eq:[null,null,null],best:0,seen:[]}}
 try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
 if(S.own&&S.own['무한 궁극기 더미']){S.own['개사기 더미']=S.own['무한 궁극기 더미'];delete S.own['무한 궁극기 더미'];S.eq=S.eq.map(n=>n==='무한 궁극기 더미'?'개사기 더미':n)}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof syncMe==='function')syncMe()}
+function save(){S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof syncMe==='function')syncMe()}
 
 /* ---------- 소리 ---------- */
 let AC=null;
@@ -541,6 +542,8 @@ function render(){
     d.querySelector('button').onclick=()=>{if(lock)return;if(!S.eq.some(n=>n)){d.querySelector('button').textContent='팀이 비었어요';setTimeout(render,1200);return}startBattle(k)};
     sw.appendChild(d)}
   sw.parentNode.querySelector('h2').textContent=`⚔️ 스테이지 (깬 곳: ${S.best})`;
+  const ab=document.createElement('button');ab.className='autoBtn';ab.textContent=`🔁 자동 스테이지 시작 (${S.best+1}스테이지부터)`;
+  ab.onclick=()=>{if(!S.eq.some(n=>n)){ab.textContent='팀이 비었어요';return}AUTO=true;FARM=0;startBattle(S.best+1)};sw.prepend(ab);
   renderOnline();
 }
 let rs=0;$('reset').onclick=()=>{if(!rs){rs=1;$('reset').textContent='정말요? 한 번 더 누르면 전부 지워져요';setTimeout(()=>{rs=0;$('reset').textContent='처음부터 다시하기'},3000);return}S=fresh();save();rs=0;$('reset').textContent='처음부터 다시하기';render()};
@@ -945,10 +948,18 @@ function startBattle(k,pvp){
   const ai=pvp?{name:pvp.nick,team:pvp.team.map(t=>BY[t.n]),lv:pvp.team.map(t=>t.lv),mul:1,g:Math.max(...pvp.team.map(t=>BY[t.n].g)),o:pvp.o}:newAI(k);
   const U=[];S.eq.forEach((n,i)=>{if(n&&BY[n])U.push(mkUnit(BY[n],'A',140,120+i*120,S.own[n]?.lv||1,1,i))});
   ai.team.forEach((c,i)=>{const e=mkUnit(c,'B',820,120+i*120,pvp?ai.lv[i]:1,pvp?1:ai.mul*(k===1?.5:1),i);e.face=-1;e.cd+=.6;U.push(e)});
-  B={k,pvp,ai,intro:1.8,U,P:[],FX:[],TX:[],t:0,slow:0,cut:null,dcut:null,dom:null,end:null,speed:1,shake:0,cards:[]};
-  mode='bat';ov.classList.add('on');fit();
-  btns([['⏩ 속도 ×1',()=>{B.speed=B.speed===1?2:B.speed===2?4:1;$('oTop').firstChild.textContent='⏩ 속도 ×'+B.speed}],['✕ 나가기',closeOv]],[]);
+  B={k,pvp,ai,intro:AUTO&&!pvp?.8:1.8,U,P:[],FX:[],TX:[],t:0,slow:0,cut:null,dcut:null,dom:null,end:null,speed:SPEED,shake:0,cards:[]};
+  mode='bat';ov.classList.add('on');fit();batBtns();
 }
+let AUTO=false,SPEED=1,autoT=0,FARM=0;
+function batBtns(top){
+  const list=[['⏩ 속도 ×'+SPEED,()=>{SPEED=SPEED===1?2:SPEED===2?4:1;if(B)B.speed=SPEED;batBtns(top)}]];
+  if(!B||!B.pvp)list.push([AUTO?'🔁 자동: 켜짐':'🔁 자동: 꺼짐',()=>{AUTO=!AUTO;if(!AUTO){clearTimeout(autoT);FARM=0}else if(B&&B.end)autoNext(B);batBtns(top)},AUTO]);
+  list.push(['✕ 나가기',()=>{AUTO=false;FARM=0;clearTimeout(autoT);closeOv()}]);
+  $('oTop').innerHTML='';for(const[t,f,main]of list){const b=document.createElement('button');b.textContent=t;if(main)b.className='main';b.onclick=e=>{e.stopPropagation();f()};$('oTop').appendChild(b)}
+}
+function autoNext(b){clearTimeout(autoT);if(!AUTO||b.pvp)return;if(!b.end.win)FARM=Math.max(1,Math.min(S.best,b.k-1));const nx=FARM||(b.k+1);
+  autoT=setTimeout(()=>{if(AUTO&&B===b&&mode==='bat')startBattle(nx)},1800);}
 const alive=s=>B.U.filter(u=>u.side===s&&u.hp>0);
 const domOn=(ty,side)=>B.dom&&B.dom.ty===ty&&B.dom.side===side;
 function near(u){
@@ -1030,6 +1041,7 @@ function stepBat(dt){
     const[t,d]=near(u);if(!t)continue;u.face=t.x>u.x?1:-1;
     if(!u.minion){u.gauge+=(u.c.n==='개사기 더미'?60:8)*dt*sl;u.dg=Math.min(100,u.dg+3.6*dt*sl)}
     if(u.side==='B'&&u.dg>=100&&!u.minion&&!(B.dom&&B.dom.side==='B')&&b.t>4)castDomain(u);
+    if(AUTO&&u.side==='A'&&u.dg>=100&&!u.minion&&!(B.dom&&B.dom.side==='A')&&b.t>3)castDomain(u);
     if(u.gauge>=100&&!u.minion){u.gauge=0;ult(u,t);continue}
     // 이동: 근접은 붙고, 원거리는 거리 유지 (가까이 오면 근접전)
     const melee=u.c.role==='m'||d<75;
@@ -1064,7 +1076,8 @@ function stepBat(dt){
     if(b.pvp){pvpEnd(b,win);snd(win?660:200,.5,win?'triangle':'sawtooth',.07,win?1.5:.5);return}
     if(win){const r=reward(b.k);S.money+=r;b.end.r=r;if(b.k>S.best)S.best=b.k;save();snd(660,.5,'triangle',.08,1.5);setTimeout(()=>snd(990,.6,'triangle',.08,1.3),180)}else snd(200,.6,'sawtooth',.06,.5);
     const nx=b.k+1;
-    btns([],win?[['다음 스테이지 ▶',()=>startBattle(nx),1],['🎁 뽑으러 가기',()=>{closeOv();document.querySelector('[data-p=pGacha]').click()}],['나가기',closeOv]]:[['다시 도전',()=>startBattle(b.k),1],['🧍 팀 바꾸기',()=>{closeOv();document.querySelector('[data-p=pChar]').click()}],['나가기',closeOv]]);
+    btns([],win?[['다음 스테이지 ▶',()=>startBattle(nx),1],['🎁 뽑으러 가기',()=>{closeOv();document.querySelector('[data-p=pGacha]').click()}],['나가기',closeOv]]:[['다시 도전',()=>startBattle(b.k),1],['🧍 팀 바꾸기',()=>{AUTO=false;closeOv();document.querySelector('[data-p=pChar]').click()}],['나가기',()=>{AUTO=false;clearTimeout(autoT);closeOv()}]]);
+    batBtns();if(AUTO){autoNext(b);b.autoMsg=FARM?`🔁 ${FARM}스테이지를 계속 깨는 중 (멈추려면 자동 끄기)`:`🔁 ${b.k+1}스테이지로 넘어가요…`}
   }
 }
 /* 놀고 싶은데 놀지 못해요: 간판·억까 공격 */
@@ -1184,6 +1197,7 @@ function drawBat(dt){
     b.ai.team.forEach((c,i)=>{drawChar(ctx,c,W/2-10+i*110,H/2+40,1.2,b.t,-1);txt(c.n,W/2-10+i*110,H/2+86,13,GC[c.g])});ctx.globalAlpha=1}
   if(b.end){const k=ease(b.end.t*2);ctx.fillStyle=`rgba(0,0,0,${.6*k})`;ctx.fillRect(0,0,W,H);
     ctx.globalAlpha=k;bigText(b.end.win?'승리!':(b.t>180?'시간 초과…':'패배…'),W/2,H/2-60,90,b.end.win?'#ffd23f':'#ff5a5a');
+    if(b.autoMsg)txt(b.autoMsg,W/2,H/2+60,20,'#7dffb0',900);
     txt(b.end.win?`보상 💰 ${fmt(b.end.r)}원 · 지금 ${fmt(S.money)}원`:(b.pvp?`${b.ai.name}의 팀이 이겼어요`:'더 센 캐릭터를 뽑거나 팀을 바꿔 보세요'),W/2,H/2+20,22,'#fff');ctx.globalAlpha=1}
 }
 /* 아래 슬롯 카드 */
@@ -1234,7 +1248,7 @@ function cleanP(v){if(!v||typeof v!=='object')return null;const num=(x,m)=>Numbe
   return{nick:String(v.nick||'???').slice(0,12),best:Math.floor(num(v.best,1e6)),have:Math.floor(num(v.have,999)),pvpW:Math.floor(num(v.pvpW,1e7)),pvpL:Math.floor(num(v.pvpL,1e7)),team,o:cleanO(v.o),t:num(v.t,1e15)}}
 function myDoc(){return{nick:String(S.nick).slice(0,12),best:S.best|0,have:Object.keys(S.own).length,pvpW:S.pvpW|0,pvpL:S.pvpL|0,team:S.eq.filter(n=>n&&BY[n]).map(n=>({n,lv:S.own[n]?.lv||1})),o:S.outfit,t:Date.now()}}
 let syncTimer=0;
-function syncMe(){if(!ON||!ON.db||!ON.id)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>{ON.db.doc('players/'+ON.id).set(myDoc()).then(()=>{if(ON.status.startsWith('⚠'))ON.status='🟢 온라인 연결됨';renderOnline()}).catch(()=>{ON.status='⚠ 내 기록을 저장하지 못했어요 (게임 주인이 공유할 때 "참여 가능" 이상 권한을 줘야 해요)';renderOnline()})},700)}
+function syncMe(){if(!ON||!ON.db||!ON.id)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>{ON.db.doc('data/users/'+ON.id+'/save').set({json:JSON.stringify(S),t:S.savedAt||Date.now()}).then(()=>{ON.cloud=true;const el=$('onCloud');if(el)el.textContent='☁️ 내 기록이 Claude 계정에 백업됐어요'}).catch(()=>{});ON.db.doc('players/'+ON.id).set(myDoc()).then(()=>{if(ON.status.startsWith('⚠'))ON.status='🟢 온라인 연결됨';renderOnline()}).catch(()=>{ON.status='⚠ 내 기록을 저장하지 못했어요 (게임 주인이 공유할 때 "참여 가능" 이상 권한을 줘야 해요)';renderOnline()})},700)}
 function toast(s){ON.toast=s;renderOnline();const el=$('onToast');if(el){el.textContent=s;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>{el.style.display='none'},5000)}}
 async function onlineInit(){
   if(!window.claude||!window.claude.use){ON.status=LOGIN_MSG;ON.off=true;renderOnline();return}
@@ -1242,6 +1256,11 @@ async function onlineInit(){
   ON.db=db;ON.room=room;ON.id=user?await user.id():null;
   if(!db||!ON.id){ON.status=LOGIN_MSG;ON.off=true;renderOnline();return}
   ON.status='🟢 온라인 연결됨';
+  try{const snap=await db.doc('data/users/'+ON.id+'/save').get();
+    if(snap.exists&&!snap.metadata?.fromCache){const v=snap.data();let c=null;try{c=JSON.parse(v.json)}catch(e){}
+      const localEmpty=!Object.keys(S.own).length&&!S.best;
+      if(c&&c.own&&typeof c.own==='object'&&((c.savedAt||0)>(S.savedAt||0)||localEmpty)&&Object.keys(c.own).length>=Object.keys(S.own).length){
+        S=Object.assign(fresh(),c);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();toast('☁️ 백업해 둔 기록을 불러왔어요!')}}}catch(e){}
   db.collection('players').onSnapshot(snap=>{const P={};for(const d of snap.docs){const v=cleanP(d.data());if(v)P[d.id]=v}ON.players=P;renderOnline()},()=>{ON.status='⚠ 랭킹을 불러오지 못했어요';renderOnline()});
   syncMe();
   if(room){
