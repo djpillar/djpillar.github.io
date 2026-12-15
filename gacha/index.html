@@ -127,7 +127,7 @@ const GR=['일반','레어','에픽','전설','신화','갤럭시','차원','블
 const HID=22,TOPG=44;
 const isHid=g=>g>=22&&g<=24;
 const ORD=[...Array(22).keys(),...Array.from({length:20},(_,i)=>25+i)];
-const ordOf=g=>g<22?g:g>24?g-3:g; // 히든(언더테일·심판자·언더테일AU)은 원래 전투력 그대로 고정
+const ordOf=g=>g<22?g:g>24?g-3:41+(g-21);
 const nextT=t=>t===21?25:t+1;
 const GC=['#b8c0c8','#3b9cff','#b05cff','#ffc83d','#ff4040','#8f7bff','#00e5c8','#a66bff','#4dc3ff','#ff2bd6','#e8e8e8','#00ff66','#ffe680','#ffffff','#ffd700','#ff9de2','#ff2a2a','#7df9ff','#4ade80','#c084fc','#f59e0b','#fef3c7','#9ca3af','#facc15','#38bdf8','#e879f9','#22d3ee','#f472b6','#818cf8','#6366f1','#2dd4bf','#fcd34d','#a78bfa','#fb7185','#34d399','#94a3b8','#fdba74','#cbd5e1','#fde047','#f0abfc','#7dd3fc','#fca5a5','#fef9c3','#ef4444','#ffffff'];
 const SRC={좀비:'좀비 서바이벌',상자:'외계인 상자 훔치기',행원:'행원이 최강팀',용석:'외계 아레나 용석이',아레나:'외계 아레나',오르비:'오르비노바',놀고:'놀고 싶은데 놀지 못해요',버그:'???',오리지널:'최강 뽑기 배틀 오리지널'};
