@@ -1711,12 +1711,14 @@ const WHEEL=[['money3','💰 돈 3배!!!','#ffd23f'],['luck','🍀 행운','#4ad
 function sunBase(){const r=seeded(dayKey()+'#base'),ks=['money','dmg','luck','dice','mini'];const out=[];while(out.length<3){const k=ks[Math.floor(r()*ks.length)];if(!out.includes(k))out.push(k)}return out}
 function sunRoll(slot){const r=seeded(dayKey()+'#spin'+slot),u=r();const kind=u<.4?'money3':u<.85?'luck':'pass';let mult=1,label=WHEEL.find(w=>w[0]===kind)[1];
   if(kind==='luck'){const v=r();
-    if(v<.001){mult=99999;label='🍀 행운 인피니티!!!!!!'}       // 비밀: 화면에는 ∞, 실제는 99999배
-    else if(v<.00877){mult=777;label='🍀 행운 777배!!!!!'}
-    else if(v<.07577){mult=67;label='🍀 행운 67배!!!!!'}
-    else if(v<.17577){mult=10;label='🍀 행운 10배!!!!'}
-    else if(v<.32577){mult=3;label='🍀 행운 3배!!'}
-    else{mult=2;label='🍀 행운 2배'}}
+    // 정해 준 확률 그대로 (100%를 채우지 않음: 남는 만큼은 꽝)
+    if(v<.30){mult=2;label='🍀 행운 2배'}
+    else if(v<.45){mult=3;label='🍀 행운 3배!!'}
+    else if(v<.55){mult=10;label='🍀 행운 10배!!!!'}
+    else if(v<.617){mult=67;label='🍀 행운 67배!!!!!'}
+    else if(v<.62477){mult=777;label='🍀 행운 777배!!!!!'}
+    else if(v<.62577){mult=99999;label='🍀 행운 인피니티!!!!!!'}       // 비밀: 화면에는 ∞, 실제는 99999배
+    else{mult=1;label='🍀 행운… 꽝!'}}
   return{slot,kind,mult,label}}
 function sunState(t){const slot=Math.floor(t/300),r=t%300,R=sunRoll(slot),act=r<125&&r>=5;
   return{phase:'sun',fx:sunBase(),R,spinAge:r,rLeft:125-r,next:300-r,act}}
