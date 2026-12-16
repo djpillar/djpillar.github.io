@@ -53,7 +53,9 @@ h2{font:400 22px 'Black Han Sans',sans-serif;margin:6px 0 12px}
 .evb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#1a1530;border:1px solid #3a2a6a;border-radius:14px;padding:10px 12px;margin-bottom:14px;font-weight:700;font-size:14px}
 .evb.on{background:linear-gradient(90deg,#ff4a6a,#ff8a00,#ffd23f);color:#201000;border:0;animation:evp 1.2s infinite alternate}
 @keyframes evp{to{filter:brightness(1.15)}}
-.evb span{flex:1;min-width:200px}.evb button{background:#3a2a6a;color:#fff;font-weight:900;padding:8px 12px}.evb.on button{background:#201000;color:#ffd23f}
+.evb span{flex:1;min-width:200px}
+#evVote{display:none;width:100%;gap:8px;align-items:center}#evVote span{flex:none;min-width:0;font-weight:900}
+#evVote button{flex:1;background:#fff8;color:#201000;padding:10px;font-size:15px;border:2px solid transparent}#evVote button.lead{border-color:#201000}#evVote button.mine{background:#201000;color:#ffd23f}.evb button{background:#3a2a6a;color:#fff;font-weight:900;padding:8px 12px}.evb.on button{background:#201000;color:#ffd23f}
 .reset{margin-top:28px;background:#2a1520;color:#ff8aa0;padding:10px 14px;font-weight:700}
 .onTop{display:flex;gap:14px;flex-wrap:wrap}
 .qrBox,.meBox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -76,7 +78,7 @@ h2{font:400 22px 'Black Han Sans',sans-serif;margin:6px 0 12px}
 <body>
 <div class="top"><h1>최강 뽑기 배틀</h1><div class="money" id="money">💰 0원</div></div>
 <div class="wrap">
- <div id="evBanner" class="evb"><span id="evText"></span><button id="evPractice">🎮 미니게임 연습</button></div>
+ <div id="evBanner" class="evb"><span id="evText"></span><button id="evPractice">🎮 미니게임 연습</button><div id="evVote"><button id="evVa"></button><span>VS</span><button id="evVb"></button></div></div>
  <section class="page on" id="pGacha">
   <h2>🎁 뽑기 캡슐</h2>
   <p class="hint">캡슐을 사면 화면을 터치해요. 일반은 3번, 레어는 5번처럼 등급마다 터치 횟수가 정해져 있고, 등급이 오르면 그 등급 횟수만큼 다시 터치할 수 있어요. 비싼 캡슐일수록 높은 등급에서 시작하고 더 잘 올라가요.</p>
@@ -740,8 +742,8 @@ function capTap(){
   if(c.phase!=='tap')return;
   c.taps--;c.shake=.35;snd(500+c.tier*60,.08,'square',.05);
   for(let k=0;k<14;k++){const a=rnd(0,PI2),v=rnd(80,260);c.parts.push({x:W/2,y:H/2-20,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.6,col:GC[c.tier]})}
-  const p=Math.min(.95,.72*c.cp.p*Math.pow(c.cp.d,ordOf(c.tier)-ordOf(c.cp.s))*(evOn()?2:1));
-  const L=evOn()?2:1;
+  const p=Math.min(.95,.72*c.cp.p*Math.pow(c.cp.d,ordOf(c.tier)-ordOf(c.cp.s))*(evFx('luck')?2:1));
+  const L=evFx('luck')?2:1;
   if(isHid(c.tier)){ // 히든 등급 안에서
     if(c.tier<24&&Math.random()<(c.tier===HID?.025:.02)*L){c.queue.push(c.tier+1);c.tier++;c.taps=c.max=TAPS[c.tier]}
   }else if(c.tier>=12&&Math.random()<.001*L){ // 아주 낮은 확률로 히든 등급
@@ -1322,7 +1324,7 @@ function hit(s,v,d,col='#fff',kb=1,basic=false){
   if(v.inv>0||domOn('dodge',v.side)){if(Math.random()<.5)say(domOn('dodge',v.side)?'계산 완료 · 회피':'회피!',v.x,v.y-56,'#9ee8ff');v.ghost.push({x:v.x,y:v.y,l:.3});return}
   if(basic&&v.frozen<=0&&v.stun<=0&&Math.random()<.09){v.dash=.18;const dy=(v.y<(AY0+AY1)/2?1:-1)*460;v.ky=dy;v.ghost.push({x:v.x,y:v.y,l:.35});say('회피!',v.x,v.y-56,'#9ee8ff');return}
   if(domOn('buff',s.side))d*=2;
-  if(s.side==='A'&&!B.mini&&evOn())d*=2;
+  if(s.side==='A'&&!B.mini&&evFx('dmg'))d*=2;
   if(domOn('heal',v.side))d*=.7;
   d*=rnd(.9,1.1);v.hp-=d;v.hitT=.12;
   if(!s.minion){s.gauge=Math.min(100,s.gauge+3);s.dg=Math.min(100,s.dg+.8)}v.gauge=Math.min(100,v.gauge+2);v.dg=Math.min(100,v.dg+.5);
@@ -1425,10 +1427,11 @@ function stepBat(dt){
   else if(!b.end&&(!Bn||!A||b.t>180)){
     const win=!Bn&&A>0;b.end={win,t:0};B.dom=null;
     if(b.pvp){pvpEnd(b,win);snd(win?660:200,.5,win?'triangle':'sawtooth',.07,win?1.5:.5);return}
-    if(win){const r=reward(b.k)*(evOn()?2:1);S.money+=r;b.end.r=r;if(b.k>S.best)S.best=b.k;save();snd(660,.5,'triangle',.08,1.5);setTimeout(()=>snd(990,.6,'triangle',.08,1.3),180)}else snd(200,.6,'sawtooth',.06,.5);
+    if(win){const r=reward(b.k)*(evFx('money')?2:1);S.money+=r;b.end.r=r;if(b.k>S.best)S.best=b.k;save();snd(660,.5,'triangle',.08,1.5);setTimeout(()=>snd(990,.6,'triangle',.08,1.3),180)}else snd(200,.6,'sawtooth',.06,.5);
     const nx=b.k+1;
     btns([],win?[['다음 스테이지 ▶',()=>startBattle(nx),1],['🎁 뽑으러 가기',()=>{closeOv();document.querySelector('[data-p=pGacha]').click()}],['나가기',closeOv]]:[['다시 도전',()=>startBattle(b.k),1],['🧍 팀 바꾸기',()=>{AUTO=false;closeOv();document.querySelector('[data-p=pChar]').click()}],['나가기',()=>{AUTO=false;clearTimeout(autoT);closeOv()}]]);
-    if(win&&evOn()){startDice(b);const bs=$('oBot');const mb=document.createElement('button');mb.className='main';mb.textContent='🎰 미니게임 도전 (+50% / -25%)';mb.onclick=e=>{e.stopPropagation();AUTO=false;clearTimeout(autoT);startRoulette(false)};bs.prepend(mb)}
+    if(win&&evFx('dice'))startDice(b);
+    if(evFx('mini')){const bs=$('oBot');const mb=document.createElement('button');mb.className='main';mb.textContent='🎰 미니게임 도전 (+50% / -25%)';mb.onclick=e=>{e.stopPropagation();AUTO=false;clearTimeout(autoT);startRoulette(false)};bs.prepend(mb)}
     batBtns();if(AUTO){autoNext(b);b.autoMsg=FARM?`🔁 ${FARM}스테이지를 계속 깨는 중 (멈추려면 자동 끄기)`:`🔁 ${b.k+1}스테이지로 넘어가요…`}
   }
 }
@@ -1654,7 +1657,7 @@ function renderOnline(){
 }
 function pvpEnd(b,win){
   const opp=b.pvp;if(win)S.pvpW++;else S.pvpL++;
-  const r=win?Math.max(100,reward(Math.max(1,S.best))/2)*(evOn()?2:1):0;S.money+=r;b.end.r=r;save();
+  const r=win?Math.max(100,reward(Math.max(1,S.best))/2)*(evFx('money')?2:1):0;S.money+=r;b.end.r=r;save();
   if(ON.room)ON.room.presence({duel:{vs:opp.id,win,t:Date.now()}}).catch(()=>{});
   btns([],[['다시 대결',()=>startBattle(0,opp),1],['🌐 로비로',()=>{closeOv();document.querySelector('[data-p=pOnline]').click()}],['나가기',closeOv]]);
 }
@@ -1663,12 +1666,35 @@ $('onOutfit').onclick=()=>{S.outfit=newAI(1).o;save();renderOnline()};
 setTimeout(onlineInit,0);
 
 /* ================= 주말 이벤트 · 주사위 · 룰렛 · 미니게임 ================= */
-function evOn(){if(window.__evForce!==undefined)return window.__evForce;const d=new Date(),day=d.getDay();return(day===6||day===0)&&d.getHours()>=21}
+/* 토요일 진행 방식: 밤 9시 시작 → 처음 5분 돈 두배 → 그다음부터 [투표 1분 → 이긴 이벤트 5분]을 계속 반복 (12시까지) */
+const EVFX={money:'💰 돈 두배',dmg:'⚔️ 대미지 두배',luck:'🍀 행운 두배',dice:'🎲 주사위',mini:'🎰 미니게임'};
+const EVR={};let evMyLast=null;
+function evSecs(){if(window.__evForce!==undefined){if(!window.__evForce)return-1;window.__evT0=window.__evT0||Date.now();return(Date.now()-window.__evT0)/1000+(window.__evSkip||0)}
+  const d=new Date(),day=d.getDay();if(!((day===6||day===0)&&d.getHours()>=21))return-1;return(d.getHours()-21)*3600+d.getMinutes()*60+d.getSeconds()}
+function evRound(c){const key=new Date().toDateString()+'#'+c;if(!EVR[key]){const ks=Object.keys(EVFX),a=pick(ks);let b=pick(ks);while(b===a)b=pick(ks);
+  const ca=Math.floor(rnd(250000,600000)),cb=Math.floor(rnd(250000,Math.min(600000,1e6-ca)));EVR[key]={a,b,ca,cb,my:null,winner:null}}return EVR[key]}
+function evState(){const t=evSecs();if(t<0)return null;
+  if(t<300)return{phase:'start',fx:['money'],left:300-t};
+  const c=Math.floor((t-300)/360),r=(t-300)%360,R=evRound(c);
+  if(r<60)return{phase:'vote',R,left:60-r,fx:[]};
+  if(!R.winner)R.winner=(R.ca+(R.my==='a'?1:0))>=(R.cb+(R.my==='b'?1:0))?R.a:R.b;
+  return{phase:'run',R,fx:[R.winner],left:360-r}}
+function evOn(){return!!evState()}
+function evFx(k){const e=evState();return!!e&&e.fx.includes(k)}
+const mmss=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function evNextText(){const d=new Date();for(let i=0;i<8;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i,21,0,0);if((x.getDay()===6||x.getDay()===0)&&x>d){const h=Math.floor((x-d)/36e5),m=Math.floor((x-d)/6e4)%60;return(h>=24?Math.floor(h/24)+'일 ':'')+(h%24)+'시간 '+m+'분 뒤'}}return''}
-function updEvBanner(){const el=$('evBanner');if(!el)return;
-  if(evOn()){el.className='evb on';$('evText').textContent='🎉 주말 밤 이벤트 진행 중! 💰돈 2배 · ⚔️대미지 2배 · 🍀행운 2배 · 🎲주사위 · 🎰미니게임'}
-  else{el.className='evb';$('evText').textContent='🎉 주말 이벤트: 토·일 밤 9시~12시 (다음 이벤트까지 '+evNextText()+')'}}
-setInterval(updEvBanner,30000);setTimeout(updEvBanner,0);
+function updEvBanner(){const el=$('evBanner');if(!el)return;const e=evState(),vb=$('evVote');
+  if(!e){el.className='evb';$('evText').textContent='🎉 주말 이벤트: 토·일 밤 9시~12시 (다음 이벤트까지 '+evNextText()+')';vb.style.display='none';return}
+  el.className='evb on';
+  if(e.phase==='start'){$('evText').textContent=`🎉 주말 밤 이벤트 시작! 첫 5분은 ${EVFX.money} (${mmss(e.left)} 남음)`;vb.style.display='none'}
+  else if(e.phase==='run'){$('evText').textContent=`🔥 투표로 정해진 이벤트: ${EVFX[e.R.winner]} (${mmss(e.left)} 남음 · 끝나면 다음 투표)`;vb.style.display='none'}
+  else{const R=e.R;
+    // 투표 수가 계속 오르락내리락
+    R.ca=clamp(R.ca+Math.floor(rnd(-9000,12000)),50000,950000);R.cb=clamp(R.cb+Math.floor(rnd(-9000,12000)),50000,1e6-R.ca);
+    $('evText').textContent=`🗳️ 다음 이벤트 투표 중! 100만 명이 투표하고 있어요 (${mmss(e.left)} 남음)`;vb.style.display='flex';
+    for(const side of['a','b']){const b=$('evV'+side),n=side==='a'?R.ca:R.cb;b.textContent=`${EVFX[R[side]]}  ${(n+(R.my===side?1:0)).toLocaleString()}표${R.my===side?' ✔ 내 표':''}`;
+      b.className=(R.my===side?'mine ':'')+((side==='a'?R.ca:R.cb)>=(side==='a'?R.cb:R.ca)?'lead':'');b.disabled=!!R.my;b.onclick=()=>{if(!R.my){R.my=side;snd(800,.15,'triangle',.06,1.5);updEvBanner()}}}}}
+setInterval(updEvBanner,1000);setTimeout(updEvBanner,0);
 $('evPractice').onclick=()=>startRoulette(true);
 const MINI_NAMES=['🎯 비밀 더미 뽑기','🚀 30초 안에 10광년','🙃 억까 1스테이지','🧟 좀비 세상 30초','😤 용석이로 10초 버티기','💀 목숨 1개 난투 (2등 안에!)'];
 
