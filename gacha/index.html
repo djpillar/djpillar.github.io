@@ -748,8 +748,8 @@ function capTap(){
   const p=Math.min(.95,.72*c.cp.p*Math.pow(c.cp.d,ordOf(c.tier)-ordOf(c.cp.s))*luckMul());
   const L=Math.min(300,luckMul());
   if(isHid(c.tier)){ // 히든 등급 안에서
-    if(c.tier<24&&Math.random()<Math.min(.5,(c.tier===HID?.025:.02)*L)){c.queue.push(c.tier+1);c.tier++;c.taps=c.max=TAPS[c.tier]}
-  }else if(c.tier>=12&&Math.random()<Math.min(.2,.001*L)){ // 아주 낮은 확률로 히든 등급
+    if(c.tier<24&&Math.random()<Math.min(.5,(c.tier===HID?.08:.06)*L)){c.queue.push(c.tier+1);c.tier++;c.taps=c.max=TAPS[c.tier]}
+  }else if(c.tier>=12&&Math.random()<Math.min(.2,.0003*L)){ // 아주 낮은 확률로 히든 등급
     c.queue.push(HID);c.tier=HID;c.taps=c.max=TAPS[c.tier];
   }else if(c.tier<TOPG&&Math.random()<p){
     const jump=(c.tier!==21&&nextT(c.tier)<TOPG&&Math.random()<.06)?2:1;
