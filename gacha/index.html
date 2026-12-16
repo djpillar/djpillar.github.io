@@ -1744,7 +1744,16 @@ function evSecs(){if(window.__evForce!==undefined){if(!window.__evForce)return-1
   const d=new Date(),day=d.getDay();if(!((day===6||day===0)&&d.getHours()>=21))return-1;return(d.getHours()-21)*3600+d.getMinutes()*60+d.getSeconds()}
 function evRound(c){const key=new Date().toDateString()+'#'+c;if(!EVR[key]){const ks=Object.keys(EVFX),a=pick(ks);let b=pick(ks);while(b===a)b=pick(ks);
   const ca=Math.floor(rnd(250000,600000)),cb=Math.floor(rnd(250000,Math.min(600000,1e6-ca)));EVR[key]={a,b,ca,cb,my:null,winner:null}}return EVR[key]}
-function evState(){const t=evSecs();if(t<0)return null;
+/* 평일(월~금) 오전 8시~12시: 1초마다 0.0001% 확률로 깜짝 이벤트 (모든 사람이 같은 초에 똑같이 터짐) → 투표 1분 + 이긴 이벤트 5분 */
+const WKP=.000001,WKC={};
+function wkHit(s){const k=dayKey()+'#wk'+s;if(WKC[k]===undefined)WKC[k]=window.__wkForce!==undefined?(s===window.__wkForce):seeded(k)()<WKP;return WKC[k]}
+function wkState(){if(window.__evForce!==undefined&&window.__wkForce===undefined)return null;const d=new Date(),day=d.getDay();if(window.__wkForce===undefined&&!(day>=1&&day<=5))return null;
+  const now=window.__wkNow!==undefined?window.__wkNow:(d.getHours()-8)*3600+d.getMinutes()*60+d.getSeconds();if(now<0||now>=4*3600+360)return null;
+  for(let s=Math.min(now,4*3600-1);s>now-360&&s>=0;s--){if(wkHit(s)){const r=now-s,R=evRound('wk'+s);
+    if(r<60)return{phase:'vote',wk:1,R,left:60-r,fx:[]};
+    if(!R.winner)R.winner=(R.ca+(R.my==='a'?1:0))>=(R.cb+(R.my==='b'?1:0))?R.a:R.b;
+    return{phase:'run',wk:1,R,fx:[R.winner],left:360-r}}}return null}
+function evState(){const t=evSecs();if(t<0)return wkState();
   if(evDay()===0)return sunState(t);
   if(t<300)return{phase:'start',fx:['money'],left:300-t};
   const c=Math.floor((t-300)/360),r=(t-300)%360,R=evRound(c);
@@ -1756,16 +1765,17 @@ function evFx(k){const e=evState();return!!e&&e.fx.includes(k)}
 const mmss=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function evNextText(){const d=new Date();for(let i=0;i<8;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i,21,0,0);if((x.getDay()===6||x.getDay()===0)&&x>d){const h=Math.floor((x-d)/36e5),m=Math.floor((x-d)/6e4)%60;return(h>=24?Math.floor(h/24)+'일 ':'')+(h%24)+'시간 '+m+'분 뒤'}}return''}
 function updEvBanner(){const el=$('evBanner');if(!el)return;const e=evState(),vb=$('evVote');
-  if(!e){el.className='evb';$('evText').textContent='🎉 주말 이벤트: 토·일 밤 9시~12시 (다음 이벤트까지 '+evNextText()+')';if(SPEED===67)SPEED=4;vb.style.display='none';return}
+  if(!e){el.className='evb';$('evText').textContent='🎉 주말 이벤트: 토·일 밤 9시~12시 (다음 이벤트까지 '+evNextText()+') · 평일 오전 8시~12시엔 아주 가끔 깜짝 이벤트!';if(SPEED===67)SPEED=4;vb.style.display='none';return}
   el.className='evb on';spinCheck(e);
   if(e.phase==='sun'){vb.style.display='none';const base=e.fx.map(k=>EVFX[k]).join(' · ');
     $('evText').textContent=`🌙 일요일 밤 이벤트! 켜진 이벤트: ${base} · ⚡ 전투 67배속 가능 · 🎡 돌림판: ${e.act?(e.R.mult===99999?'🍀 행운 인피니티':e.R.label)+(e.R.kind==='pass'?'':` (${mmss(e.rLeft)} 남음)`):'대기 중'} · 다음 돌림판 ${mmss(e.next)} 뒤`;return}
+  if(e.wk&&!e.R.toast){e.R.toast=1;toast('⚡ 평일 깜짝 이벤트가 터졌어요!! (1초마다 0.0001% 확률)')}
   if(e.phase==='start'){$('evText').textContent=`🎉 주말 밤 이벤트 시작! 첫 5분은 ${EVFX.money} (${mmss(e.left)} 남음)`;vb.style.display='none'}
-  else if(e.phase==='run'){$('evText').textContent=`🔥 투표로 정해진 이벤트: ${EVFX[e.R.winner]} (${mmss(e.left)} 남음 · 끝나면 다음 투표)`;vb.style.display='none'}
+  else if(e.phase==='run'){$('evText').textContent=`🔥 ${e.wk?'평일 깜짝 이벤트':'투표로 정해진 이벤트'}: ${EVFX[e.R.winner]} (${mmss(e.left)} 남음${e.wk?'':' · 끝나면 다음 투표'})`;vb.style.display='none'}
   else{const R=e.R;
     // 투표 수가 계속 오르락내리락
     R.ca=clamp(R.ca+Math.floor(rnd(-9000,12000)),50000,950000);R.cb=clamp(R.cb+Math.floor(rnd(-9000,12000)),50000,1e6-R.ca);
-    $('evText').textContent=`🗳️ 다음 이벤트 투표 중! 100만 명이 투표하고 있어요 (${mmss(e.left)} 남음)`;vb.style.display='flex';
+    $('evText').textContent=`🗳️ ${e.wk?'⚡ 평일 깜짝 이벤트! ':''}다음 이벤트 투표 중! 100만 명이 투표하고 있어요 (${mmss(e.left)} 남음)`;vb.style.display='flex';
     for(const side of['a','b']){const b=$('evV'+side),n=side==='a'?R.ca:R.cb;b.textContent=`${EVFX[R[side]]}  ${(n+(R.my===side?1:0)).toLocaleString()}표${R.my===side?' ✔ 내 표':''}`;
       b.className=(R.my===side?'mine ':'')+((side==='a'?R.ca:R.cb)>=(side==='a'?R.cb:R.ca)?'lead':'');b.disabled=!!R.my;b.onclick=()=>{if(!R.my){R.my=side;snd(800,.15,'triangle',.06,1.5);updEvBanner()}}}}}
 /* ================= 일요일 이벤트 (밤 9시~12시) =================
