@@ -64,6 +64,7 @@ h2{font:400 22px 'Black Han Sans',sans-serif;margin:6px 0 12px}
 .meBox{flex:1;min-width:220px}.meBox label{font-weight:700;font-size:14px}.meBox input{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid #3a3a60;background:#0e0e1c;color:var(--ink);width:150px;margin-left:6px}
 .meBox button{background:#3a3a60;color:#fff;font-weight:700;padding:8px 12px}
 .st button:disabled{background:#33334a;color:#888;cursor:default}
+#spinCv{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,177vh);z-index:60;display:none;pointer-events:none}
 #onToast{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:40;background:#ff4a6a;color:#fff;font-weight:900;padding:12px 18px;border-radius:14px;display:none;box-shadow:0 6px 24px #0008}
 #ov{position:fixed;inset:0;z-index:20;background:#000;display:none;touch-action:none}
 #ov.on{display:block}
@@ -716,6 +717,8 @@ function render(){
   sw.parentNode.querySelector('h2').textContent=`⚔️ 스테이지 (깬 곳: ${S.best})`;
   const ab=document.createElement('button');ab.className='autoBtn';ab.textContent=`🔁 자동 스테이지 시작 (${S.best+1}스테이지부터)`;
   ab.onclick=()=>{if(!S.eq.some(n=>n)){ab.textContent='팀이 비었어요';return}AUTO=true;FARM=0;startBattle(S.best+1)};sw.prepend(ab);
+  if(S.pass>0){const pb=document.createElement('button');pb.className='autoBtn';pb.style.background='linear-gradient(90deg,#4dc3ff,#b05cff)';pb.textContent=`🎫 67스테이지 패스권 쓰기 (${S.pass}개) → ${S.best+67}스테이지까지 바로 깨기`;
+    pb.onclick=()=>{if(!(S.pass>0))return;S.pass--;S.best+=67;const r=reward(S.best);S.money+=r;save();toast(`🎫 67스테이지 통과! 지금 ${S.best}스테이지 · 보상 💰${fmt(r)}원`);render()};sw.prepend(pb)}
   renderOnline();
 }
 let rs=0;$('reset').onclick=()=>{if(!rs){rs=1;$('reset').textContent='정말요? 한 번 더 누르면 전부 지워져요';setTimeout(()=>{rs=0;$('reset').textContent='처음부터 다시하기'},3000);return}S=fresh();save();rs=0;$('reset').textContent='처음부터 다시하기';render()};
@@ -742,11 +745,11 @@ function capTap(){
   if(c.phase!=='tap')return;
   c.taps--;c.shake=.35;snd(500+c.tier*60,.08,'square',.05);
   for(let k=0;k<14;k++){const a=rnd(0,PI2),v=rnd(80,260);c.parts.push({x:W/2,y:H/2-20,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.6,col:GC[c.tier]})}
-  const p=Math.min(.95,.72*c.cp.p*Math.pow(c.cp.d,ordOf(c.tier)-ordOf(c.cp.s))*(evFx('luck')?2:1));
-  const L=evFx('luck')?2:1;
+  const p=Math.min(.95,.72*c.cp.p*Math.pow(c.cp.d,ordOf(c.tier)-ordOf(c.cp.s))*luckMul());
+  const L=Math.min(300,luckMul());
   if(isHid(c.tier)){ // 히든 등급 안에서
-    if(c.tier<24&&Math.random()<(c.tier===HID?.025:.02)*L){c.queue.push(c.tier+1);c.tier++;c.taps=c.max=TAPS[c.tier]}
-  }else if(c.tier>=12&&Math.random()<.001*L){ // 아주 낮은 확률로 히든 등급
+    if(c.tier<24&&Math.random()<Math.min(.5,(c.tier===HID?.025:.02)*L)){c.queue.push(c.tier+1);c.tier++;c.taps=c.max=TAPS[c.tier]}
+  }else if(c.tier>=12&&Math.random()<Math.min(.2,.001*L)){ // 아주 낮은 확률로 히든 등급
     c.queue.push(HID);c.tier=HID;c.taps=c.max=TAPS[c.tier];
   }else if(c.tier<TOPG&&Math.random()<p){
     const jump=(c.tier!==21&&nextT(c.tier)<TOPG&&Math.random()<.06)?2:1;
@@ -1304,7 +1307,7 @@ function startBattle(k,pvp){
 }
 let AUTO=false,SPEED=1,autoT=0,FARM=0;
 function batBtns(top){
-  const list=[['⏩ 속도 ×'+SPEED,()=>{SPEED=SPEED===1?2:SPEED===2?4:1;if(B)B.speed=SPEED;batBtns(top)}]];
+  const list=[['⏩ 속도 ×'+SPEED,()=>{SPEED=SPEED===1?2:SPEED===2?4:(SPEED===4&&sunOn())?67:1;if(B)B.speed=SPEED;batBtns(top)}]];
   if(!B||!B.pvp)list.push([AUTO?'🔁 자동: 켜짐':'🔁 자동: 꺼짐',()=>{AUTO=!AUTO;if(!AUTO){clearTimeout(autoT);FARM=0}else if(B&&B.end)autoNext(B);batBtns(top)},AUTO]);
   list.push(['✕ 나가기',()=>{AUTO=false;FARM=0;clearTimeout(autoT);closeOv()}]);
   $('oTop').innerHTML='';for(const[t,f,main]of list){const b=document.createElement('button');b.textContent=t;if(main)b.className='main';b.onclick=e=>{e.stopPropagation();f()};$('oTop').appendChild(b)}
@@ -1427,7 +1430,7 @@ function stepBat(dt){
   else if(!b.end&&(!Bn||!A||b.t>180)){
     const win=!Bn&&A>0;b.end={win,t:0};B.dom=null;
     if(b.pvp){pvpEnd(b,win);snd(win?660:200,.5,win?'triangle':'sawtooth',.07,win?1.5:.5);return}
-    if(win){const r=reward(b.k)*(evFx('money')?2:1);S.money+=r;b.end.r=r;if(b.k>S.best)S.best=b.k;save();snd(660,.5,'triangle',.08,1.5);setTimeout(()=>snd(990,.6,'triangle',.08,1.3),180)}else snd(200,.6,'sawtooth',.06,.5);
+    if(win){const r=reward(b.k)*moneyMul();S.money+=r;b.end.r=r;if(b.k>S.best)S.best=b.k;save();snd(660,.5,'triangle',.08,1.5);setTimeout(()=>snd(990,.6,'triangle',.08,1.3),180)}else snd(200,.6,'sawtooth',.06,.5);
     const nx=b.k+1;
     btns([],win?[['다음 스테이지 ▶',()=>startBattle(nx),1],['🎁 뽑으러 가기',()=>{closeOv();document.querySelector('[data-p=pGacha]').click()}],['나가기',closeOv]]:[['다시 도전',()=>startBattle(b.k),1],['🧍 팀 바꾸기',()=>{AUTO=false;closeOv();document.querySelector('[data-p=pChar]').click()}],['나가기',()=>{AUTO=false;clearTimeout(autoT);closeOv()}]]);
     if(win&&evFx('dice'))startDice(b);
@@ -1657,7 +1660,7 @@ function renderOnline(){
 }
 function pvpEnd(b,win){
   const opp=b.pvp;if(win)S.pvpW++;else S.pvpL++;
-  const r=win?Math.max(100,reward(Math.max(1,S.best))/2)*(evFx('money')?2:1):0;S.money+=r;b.end.r=r;save();
+  const r=win?Math.max(100,reward(Math.max(1,S.best))/2)*moneyMul():0;S.money+=r;b.end.r=r;save();
   if(ON.room)ON.room.presence({duel:{vs:opp.id,win,t:Date.now()}}).catch(()=>{});
   btns([],[['다시 대결',()=>startBattle(0,opp),1],['🌐 로비로',()=>{closeOv();document.querySelector('[data-p=pOnline]').click()}],['나가기',closeOv]]);
 }
@@ -1674,6 +1677,7 @@ function evSecs(){if(window.__evForce!==undefined){if(!window.__evForce)return-1
 function evRound(c){const key=new Date().toDateString()+'#'+c;if(!EVR[key]){const ks=Object.keys(EVFX),a=pick(ks);let b=pick(ks);while(b===a)b=pick(ks);
   const ca=Math.floor(rnd(250000,600000)),cb=Math.floor(rnd(250000,Math.min(600000,1e6-ca)));EVR[key]={a,b,ca,cb,my:null,winner:null}}return EVR[key]}
 function evState(){const t=evSecs();if(t<0)return null;
+  if(evDay()===0)return sunState(t);
   if(t<300)return{phase:'start',fx:['money'],left:300-t};
   const c=Math.floor((t-300)/360),r=(t-300)%360,R=evRound(c);
   if(r<60)return{phase:'vote',R,left:60-r,fx:[]};
@@ -1684,8 +1688,10 @@ function evFx(k){const e=evState();return!!e&&e.fx.includes(k)}
 const mmss=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function evNextText(){const d=new Date();for(let i=0;i<8;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i,21,0,0);if((x.getDay()===6||x.getDay()===0)&&x>d){const h=Math.floor((x-d)/36e5),m=Math.floor((x-d)/6e4)%60;return(h>=24?Math.floor(h/24)+'일 ':'')+(h%24)+'시간 '+m+'분 뒤'}}return''}
 function updEvBanner(){const el=$('evBanner');if(!el)return;const e=evState(),vb=$('evVote');
-  if(!e){el.className='evb';$('evText').textContent='🎉 주말 이벤트: 토·일 밤 9시~12시 (다음 이벤트까지 '+evNextText()+')';vb.style.display='none';return}
-  el.className='evb on';
+  if(!e){el.className='evb';$('evText').textContent='🎉 주말 이벤트: 토·일 밤 9시~12시 (다음 이벤트까지 '+evNextText()+')';if(SPEED===67)SPEED=4;vb.style.display='none';return}
+  el.className='evb on';spinCheck(e);
+  if(e.phase==='sun'){vb.style.display='none';const base=e.fx.map(k=>EVFX[k]).join(' · ');
+    $('evText').textContent=`🌙 일요일 밤 이벤트! 켜진 이벤트: ${base} · ⚡ 전투 67배속 가능 · 🎡 돌림판: ${e.act?(e.R.mult===99999?'🍀 행운 인피니티':e.R.label)+(e.R.kind==='pass'?'':` (${mmss(e.rLeft)} 남음)`):'대기 중'} · 다음 돌림판 ${mmss(e.next)} 뒤`;return}
   if(e.phase==='start'){$('evText').textContent=`🎉 주말 밤 이벤트 시작! 첫 5분은 ${EVFX.money} (${mmss(e.left)} 남음)`;vb.style.display='none'}
   else if(e.phase==='run'){$('evText').textContent=`🔥 투표로 정해진 이벤트: ${EVFX[e.R.winner]} (${mmss(e.left)} 남음 · 끝나면 다음 투표)`;vb.style.display='none'}
   else{const R=e.R;
@@ -1694,6 +1700,53 @@ function updEvBanner(){const el=$('evBanner');if(!el)return;const e=evState(),vb
     $('evText').textContent=`🗳️ 다음 이벤트 투표 중! 100만 명이 투표하고 있어요 (${mmss(e.left)} 남음)`;vb.style.display='flex';
     for(const side of['a','b']){const b=$('evV'+side),n=side==='a'?R.ca:R.cb;b.textContent=`${EVFX[R[side]]}  ${(n+(R.my===side?1:0)).toLocaleString()}표${R.my===side?' ✔ 내 표':''}`;
       b.className=(R.my===side?'mine ':'')+((side==='a'?R.ca:R.cb)>=(side==='a'?R.cb:R.ca)?'lead':'');b.disabled=!!R.my;b.onclick=()=>{if(!R.my){R.my=side;snd(800,.15,'triangle',.06,1.5);updEvBanner()}}}}}
+/* ================= 일요일 이벤트 (밤 9시~12시) =================
+   시작하자마자 랜덤 이벤트 3개가 켜지고, 전투 67배속을 쓸 수 있어요.
+   돌림판은 5분마다 돌아가요. 날짜와 시간으로 결과를 정해서, 이 게임을 하는 모든 사람이 똑같은 결과를 봐요. */
+const evDay=()=>window.__evDay!==undefined?window.__evDay:new Date().getDay();
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+  return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+const WHEEL=[['money3','💰 돈 3배!!!','#ffd23f'],['luck','🍀 행운','#4ade80'],['pass','🎫 67스테이지 패스권','#4dc3ff'],['tbd1','❓ 준비 중','#555'],['tbd2','❓ 준비 중','#444']];
+function sunBase(){const r=seeded(dayKey()+'#base'),ks=['money','dmg','luck','dice','mini'];const out=[];while(out.length<3){const k=ks[Math.floor(r()*ks.length)];if(!out.includes(k))out.push(k)}return out}
+function sunRoll(slot){const r=seeded(dayKey()+'#spin'+slot),u=r();const kind=u<.4?'money3':u<.85?'luck':'pass';let mult=1,label=WHEEL.find(w=>w[0]===kind)[1];
+  if(kind==='luck'){const v=r();
+    if(v<.001){mult=99999;label='🍀 행운 인피니티!!!!!!'}       // 비밀: 화면에는 ∞, 실제는 99999배
+    else if(v<.00877){mult=777;label='🍀 행운 777배!!!!!'}
+    else if(v<.07577){mult=67;label='🍀 행운 67배!!!!!'}
+    else if(v<.17577){mult=10;label='🍀 행운 10배!!!!'}
+    else if(v<.32577){mult=3;label='🍀 행운 3배!!'}
+    else{mult=2;label='🍀 행운 2배'}}
+  return{slot,kind,mult,label}}
+function sunState(t){const slot=Math.floor(t/300),r=t%300,R=sunRoll(slot),act=r<125&&r>=5;
+  return{phase:'sun',fx:sunBase(),R,spinAge:r,rLeft:125-r,next:300-r,act}}
+function luckMul(){const e=evState();if(!e)return 1;let m=e.fx.includes('luck')?2:1;if(e.phase==='sun'&&e.act&&e.R.kind==='luck')m=Math.max(m,e.R.mult);return m}
+function moneyMul(){const e=evState();if(!e)return 1;let m=e.fx.includes('money')?2:1;if(e.phase==='sun'&&e.act&&e.R.kind==='money3')m=Math.max(m,3);return m}
+const sunOn=()=>{const e=evState();return!!e&&e.phase==='sun'};
+/* 돌림판 화면 (모든 사람 똑같은 결과) */
+let SPIN=null;const spinCv=document.createElement('canvas');spinCv.id='spinCv';spinCv.width=W;spinCv.height=H;document.body.appendChild(spinCv);
+function spinCheck(e){if(!e||e.phase!=='sun')return;const key=dayKey()+'#'+e.R.slot;
+  if(e.R.kind==='pass'&&e.spinAge>=5&&!(S.passGot||{})[key]){S.passGot=S.passGot||{};S.passGot[key]=1;S.pass=(S.pass|0)+1;save();toast('🎫 67스테이지 패스권을 받았어요! 스테이지 탭에서 쓸 수 있어요');render()}
+  if(!SPIN&&e.spinAge<5&&S.spinSeen!==key){S.spinSeen=key;SPIN={R:e.R,t:0,inf:e.R.mult===99999};spinCv.style.display='block';snd(500,.3,'triangle',.06,2)}}
+function drawSpin(dt){if(!SPIN)return;const g=spinCv.getContext('2d'),s=SPIN;s.t+=dt;const old=ctx;ctx=g;
+  try{
+  if(s.inf&&s.t>5.2){ // 행운 인피니티 컷씬: 9 → 9가 99개 → 9999개 → … → ∞
+    const k=s.t-5.2,steps=[[3,1],[1.5,100],[.75,10099],[.375,40000],[.19,90000]];let acc=0,n=0;for(const[d,c]of steps){if(k>=acc){n=c}acc+=d}
+    g.fillStyle='#021a0c';g.fillRect(0,0,W,H);
+    if(k<acc){g.fillStyle='#4ade80';const fs=n===1?160:n<200?28:n<20000?11:6;g.font=`900 ${fs}px monospace`;g.textAlign='center';g.textBaseline='middle';
+      if(n===1)g.fillText('9',W/2,H/2);else{const cols=Math.floor(W/(fs*.62)),rows=Math.ceil(Math.min(n,cols*Math.floor(H/fs))/cols);for(let r=0;r<rows;r++)g.fillText('9'.repeat(Math.min(cols,n-r*cols)),W/2,fs/2+r*fs)}
+      txt(`행운 ${n===1?'9':n<200?'99…':'9999…'}`,W/2,H-30,22,'#fff',900)}
+    else{const q=Math.min(1,(k-acc)*2);g.fillStyle='#000';g.fillRect(0,0,W,H);g.save();g.translate(W/2,H/2);g.scale(2-q,2-q);g.globalAlpha=q;bigText('행운 인피니티',0,-20,80,'#4ade80');bigText('∞',0,70,90,'#fff');g.restore();g.globalAlpha=1;
+      if(k-acc>3){SPIN=null;spinCv.style.display='none';toast('🍀 행운 인피니티!!! (2분)')}}
+    return}
+  g.clearRect(0,0,W,H);g.fillStyle='#000c';g.fillRect(0,0,W,H);
+  const n=WHEEL.length,target=WHEEL.findIndex(w=>w[0]===s.R.kind),T=4,fin=PI2*6-(target+.5)*PI2/n-Math.PI/2,a=s.t<T?fin*ease(s.t/T):fin,cx=W/2,cy=H/2+10,R=170;
+  for(let i=0;i<n;i++){g.fillStyle=WHEEL[i][2];g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,R,a+i*PI2/n,a+(i+1)*PI2/n);g.fill();g.save();g.translate(cx,cy);g.rotate(a+(i+.5)*PI2/n);g.fillStyle='#111';g.font='900 14px "Noto Sans KR"';g.textAlign='right';g.textBaseline='middle';g.fillText(WHEEL[i][1],R-10,0);g.restore()}
+  g.fillStyle='#fff';g.beginPath();g.moveTo(cx-14,cy-R-24);g.lineTo(cx+14,cy-R-24);g.lineTo(cx,cy-R+6);g.fill();
+  bigText('🎡 일요일 돌림판 (모두 같은 결과!)',W/2,40,28,'#ffd23f');
+  if(s.t>=T){bigText(s.R.mult===99999?'🍀 행운 …?':s.R.label,W/2,H-34,34,'#fff');if(!s.inf&&s.t>T+1.6){SPIN=null;spinCv.style.display='none';toast(s.R.label+(s.R.kind==='pass'?'':' (2분)'))}}
+  }finally{ctx=old}}
+
 setInterval(updEvBanner,1000);setTimeout(updEvBanner,0);
 const MINI_NAMES=['🎯 비밀 더미 뽑기','🚀 30초 안에 10광년','🙃 억까 1스테이지','🧟 좀비 세상 30초','😤 용석이로 10초 버티기','💀 목숨 1개 난투 (2등 안에!)'];
 
@@ -1863,13 +1916,15 @@ let last=performance.now();
 function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;try{
   if(mode==='cap'){ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;drawCap(dt);for(const p of cap.parts){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;ctx.globalAlpha=clamp(p.l*2,0,1);ctx.fillStyle=p.col;ctx.fillRect(p.x-3,p.y-3,6,6)}ctx.globalAlpha=1;cap.parts=cap.parts.filter(p=>p.l>0)}
   else if(mode==='bat'){ctx.setTransform(1,0,0,1,0,0);drawBat(dt);if(B&&B.dice&&B.end)drawDice(B,dt)}
-  else if(mode==='roul'&&RL){ctx.setTransform(1,0,0,1,0,0);drawRoul(dt)}
+  if(SPIN)drawSpin(dt);
+  if(mode==='roul'&&RL){ctx.setTransform(1,0,0,1,0,0);drawRoul(dt)}
   else if(mode==='mini'&&MG){ctx.setTransform(1,0,0,1,0,0);MG.t+=dt;MINI[MG.i].step(MG,dt);MINI[MG.i].draw(MG);drawMiniDone()}
   }catch(err){console.error(err)}
   requestAnimationFrame(loop)}
 ov.addEventListener('pointerdown',e=>{if(mode==='cap'){e.preventDefault();capTap()}else if(mode==='mini'&&MG){e.preventDefault();miniPtr(e,'down')}else if(mode==='bat'){const r=cv.getBoundingClientRect();batTap((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H)}});
 addEventListener('keydown',e=>{if(mode==='cap'&&(e.key===' '||e.key==='Enter')){e.preventDefault();capTap()}});
 render();requestAnimationFrame(loop);
+window.__sunRoll=sunRoll;window.__spinTest=R=>{SPIN={R,t:0,inf:R.mult===99999};spinCv.style.display='block'};window.__spinT=t=>{if(SPIN)SPIN.t=t};
 window.__t={startMini,startRoulette,get MG(){return MG},get DOM(){return DOM},castDomain,get S(){return S},set S(v){S=v},get B(){return B},get cap(){return cap},openCapsule,capTap,startBattle,CH,CUTS,CUT_LEN,stageEnemy,render};
 }
 </script>
