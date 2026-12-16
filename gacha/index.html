@@ -1552,7 +1552,7 @@ function drawBat(dt){
   const b=B;
   if(b.ucut){b.ucut.t+=dt;if(b.ucut.t>4.2){for(const v of b.U)if(v.side!==b.ucut.u.side&&v.hp>0){v.hp=0}b.ucut=null}}
   else if(b.dcut){b.dcut.t+=dt}
-  else if(b.intro>0){b.intro-=dt}else if(!b.end){let t=dt*b.speed;if(b.slow>0){b.slow-=dt;t*=.25}while(t>0){const s=Math.min(t,.02);stepBat(s);t-=s}}else b.end.t+=dt;
+  else if(b.intro>0){b.intro-=dt}else if(!b.end){b.rt=(b.rt||0)+dt;if(!b.mini&&!b.f20&&b.rt>=30&&b.speed<20){b.f20=1;b.speed=20;toast('⏩ 30초가 지나서 20배속!')}let t=dt*b.speed;if(b.slow>0){b.slow-=dt;t*=.25}while(t>0){const s=Math.min(t,.02);stepBat(s);t-=s}}else b.end.t+=dt;
   b.shake=Math.max(0,b.shake-dt);
   ctx.save();if(b.shake>0)ctx.translate(rnd(-6,6),rnd(-6,6));
   const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#141432');g.addColorStop(1,'#0a0a18');ctx.fillStyle=g;ctx.fillRect(-10,-10,W+20,H+20);stars(b.t*.3,.35);
