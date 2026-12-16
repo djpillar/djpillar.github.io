@@ -1744,8 +1744,8 @@ function evSecs(){if(window.__evForce!==undefined){if(!window.__evForce)return-1
   const d=new Date(),day=d.getDay();if(!((day===6||day===0)&&d.getHours()>=21))return-1;return(d.getHours()-21)*3600+d.getMinutes()*60+d.getSeconds()}
 function evRound(c){const key=new Date().toDateString()+'#'+c;if(!EVR[key]){const ks=Object.keys(EVFX),a=pick(ks);let b=pick(ks);while(b===a)b=pick(ks);
   const ca=Math.floor(rnd(250000,600000)),cb=Math.floor(rnd(250000,Math.min(600000,1e6-ca)));EVR[key]={a,b,ca,cb,my:null,winner:null}}return EVR[key]}
-/* 평일(월~금) 오전 8시~12시: 1초마다 0.0001% 확률로 깜짝 이벤트 (모든 사람이 같은 초에 똑같이 터짐) → 투표 1분 + 이긴 이벤트 5분 */
-const WKP=.000001,WKC={};
+/* 평일(월~금) 오전 8시~12시: 1초마다 0.01% 확률로 깜짝 이벤트 (모든 사람이 같은 초에 똑같이 터짐) → 투표 1분 + 이긴 이벤트 5분 */
+const WKP=.0001,WKC={};
 function wkHit(s){const k=dayKey()+'#wk'+s;if(WKC[k]===undefined)WKC[k]=window.__wkForce!==undefined?(s===window.__wkForce):seeded(k)()<WKP;return WKC[k]}
 function wkState(){if(window.__evForce!==undefined&&window.__wkForce===undefined)return null;const d=new Date(),day=d.getDay();if(window.__wkForce===undefined&&!(day>=1&&day<=5))return null;
   const now=window.__wkNow!==undefined?window.__wkNow:(d.getHours()-8)*3600+d.getMinutes()*60+d.getSeconds();if(now<0||now>=4*3600+360)return null;
@@ -1769,7 +1769,7 @@ function updEvBanner(){const el=$('evBanner');if(!el)return;const e=evState(),vb
   el.className='evb on';spinCheck(e);
   if(e.phase==='sun'){vb.style.display='none';const base=e.fx.map(k=>EVFX[k]).join(' · ');
     $('evText').textContent=`🌙 일요일 밤 이벤트! 켜진 이벤트: ${base} · ⚡ 전투 67배속 가능 · 🎡 돌림판: ${e.act?(e.R.mult===99999?'🍀 행운 인피니티':e.R.label)+(e.R.kind==='pass'?'':` (${mmss(e.rLeft)} 남음)`):'대기 중'} · 다음 돌림판 ${mmss(e.next)} 뒤`;return}
-  if(e.wk&&!e.R.toast){e.R.toast=1;toast('⚡ 평일 깜짝 이벤트가 터졌어요!! (1초마다 0.0001% 확률)')}
+  if(e.wk&&!e.R.toast){e.R.toast=1;toast('⚡ 평일 깜짝 이벤트가 터졌어요!! (1초마다 0.01% 확률)')}
   if(e.phase==='start'){$('evText').textContent=`🎉 주말 밤 이벤트 시작! 첫 5분은 ${EVFX.money} (${mmss(e.left)} 남음)`;vb.style.display='none'}
   else if(e.phase==='run'){$('evText').textContent=`🔥 ${e.wk?'평일 깜짝 이벤트':'투표로 정해진 이벤트'}: ${EVFX[e.R.winner]} (${mmss(e.left)} 남음${e.wk?'':' · 끝나면 다음 투표'})`;vb.style.display='none'}
   else{const R=e.R;
