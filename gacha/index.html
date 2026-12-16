@@ -78,7 +78,7 @@ h2{font:400 22px 'Black Han Sans',sans-serif;margin:6px 0 12px}
 <body>
 <div class="top"><h1>최강 뽑기 배틀</h1><div class="money" id="money">💰 0원</div></div>
 <div class="wrap">
- <div id="evBanner" class="evb"><span id="evText"></span><button id="evPractice">🎮 미니게임 연습</button><div id="evVote"><button id="evVa"></button><span>VS</span><button id="evVb"></button></div></div>
+ <div id="evBanner" class="evb"><span id="evText"></span><div id="evVote"><button id="evVa"></button><span>VS</span><button id="evVb"></button></div></div>
  <section class="page on" id="pGacha">
   <h2>🎁 뽑기 캡슐</h2>
   <p class="hint">캡슐을 사면 화면을 터치해요. 일반은 3번, 레어는 5번처럼 등급마다 터치 횟수가 정해져 있고, 등급이 오르면 그 등급 횟수만큼 다시 터치할 수 있어요. 비싼 캡슐일수록 높은 등급에서 시작하고 더 잘 올라가요.</p>
@@ -1695,7 +1695,6 @@ function updEvBanner(){const el=$('evBanner');if(!el)return;const e=evState(),vb
     for(const side of['a','b']){const b=$('evV'+side),n=side==='a'?R.ca:R.cb;b.textContent=`${EVFX[R[side]]}  ${(n+(R.my===side?1:0)).toLocaleString()}표${R.my===side?' ✔ 내 표':''}`;
       b.className=(R.my===side?'mine ':'')+((side==='a'?R.ca:R.cb)>=(side==='a'?R.cb:R.ca)?'lead':'');b.disabled=!!R.my;b.onclick=()=>{if(!R.my){R.my=side;snd(800,.15,'triangle',.06,1.5);updEvBanner()}}}}}
 setInterval(updEvBanner,1000);setTimeout(updEvBanner,0);
-$('evPractice').onclick=()=>startRoulette(true);
 const MINI_NAMES=['🎯 비밀 더미 뽑기','🚀 30초 안에 10광년','🙃 억까 1스테이지','🧟 좀비 세상 30초','😤 용석이로 10초 버티기','💀 목숨 1개 난투 (2등 안에!)'];
 
 /* ---- 주사위 (이벤트 중 스테이지 승리 후) ---- */
