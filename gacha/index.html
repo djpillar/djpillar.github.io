@@ -1925,12 +1925,13 @@ function drawHam(dt){const g=spinCv.getContext('2d'),h=HAM;h.t+=dt;const old=ctx
   }finally{ctx=old}}
 
 setInterval(updEvBanner,1000);
-/* 관리자 비밀 코드: 💰 돈 표시를 3초 안에 7번 누르면 코드 입력창이 나와요 */
-(function(){let n=0,t0=0;const h=s=>{let a=5381;for(const ch of s)a=Math.imul(a^ch.codePointAt(0),2654435761)>>>0;return a};
-  $('money').addEventListener('click',()=>{const now=Date.now();if(now-t0>3000){n=0;t0=now}if(++n<7)return;n=0;
-    const v=(prompt('관리자 코드를 입력하세요')||'').replace(/[\s~!]/g,'');if(!v)return;
-    if(h(v)===3071899773){S.admin=1;S.money=1e308;S.own[ADM.n]=S.own[ADM.n]||{lv:1,cnt:1};save();updMoney();toast('🕶️ 너를 위한 관리자를 얻었어요! 코인·체력·대미지·회피 모두 무한!');render()}
-    else toast('코드가 틀렸어요')})})();
+/* 관리자 비밀 방법: 온라인 탭의 QR 코드를 4번 누르고, 5번째에 3초 동안 꾹 누르면 너를 위한 관리자를 얻어요 */
+(function(){const q=document.querySelector('.qrBox img');if(!q)return;let n=0,last=0,down=0,hold=0;
+  q.draggable=false;q.style.webkitTouchCallout='none';q.style.userSelect='none';q.style.touchAction='manipulation';q.addEventListener('contextmenu',e=>e.preventDefault());
+  const give=()=>{n=0;if(S.admin&&S.own[ADM.n]){toast('🕶️ 이미 너를 위한 관리자가 있어요!');return}S.admin=1;S.money=1e308;S.own[ADM.n]=S.own[ADM.n]||{lv:1,cnt:1};save();updMoney();snd(880,.5,'triangle',.08,1.5);toast('🕶️ 너를 위한 관리자를 얻었어요! 코인·체력·대미지·회피 모두 무한!');render()};
+  q.addEventListener('pointerdown',e=>{down=Date.now();if(down-last>3000)n=0;clearTimeout(hold);if(n>=4)hold=setTimeout(give,3000)});
+  const up=()=>{clearTimeout(hold);if(!down)return;const d=Date.now()-down;down=0;if(d<600){n++;last=Date.now()}else n=0};
+  q.addEventListener('pointerup',up);q.addEventListener('pointerleave',up);q.addEventListener('pointercancel',up)})();
 setTimeout(updEvBanner,0);
 const MINI_NAMES=['🎯 비밀 더미 뽑기','🚀 30초 안에 10광년','🙃 억까 1스테이지','🧟 좀비 세상 30초','😤 용석이로 10초 버티기','💀 목숨 1개 난투 (2등 안에!)'];
 
