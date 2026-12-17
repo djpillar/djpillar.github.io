@@ -401,7 +401,7 @@ const BY={};CH.forEach(c=>BY[c.n]=c);
 /* 너를 위한 관리자: 뽑기에 안 나오고, 비밀 코드로만 얻을 수 있음. 모든 게 무한 */
 const ADM={n:'너를 위한 관리자',src:'오리지널',g:GR.length,e:'🕶️',col:'#22c55e',ult:'관리자 권한: 모두 삭제',ut:'multi',role:'r',i:CH.length,f:1,adm:1};GR.push('관리자');GC.push('#22c55e');BY[ADM.n]=ADM;
 /* 아이디어 제공자: 숫자 비밀번호로만 얻음. 정장 입은 원이 + 선글라스. 궁극기 = 내가 가진 제일 좋은 캐릭터 분신 소환 */
-const IDEA={n:'아이디어 제공자',src:'행원',g:GR.length,e:'💡',col:'#fbbf24',ult:'최고의 캐릭터 소환',ut:'multi',role:'r',i:CH.length+1,f:1,idea:1};GR.push('아이디어');GC.push('#fbbf24');BY[IDEA.n]=IDEA;
+const IDEA={n:'아이디어 제공자',src:'행원',g:ADM.g,e:'💡',col:'#fbbf24',ult:'최고의 캐릭터 소환',ut:'multi',role:'r',i:CH.length+1,f:1,idea:1};BY[IDEA.n]=IDEA;
 
 function stat(c,lv=1,mul=1){
   if(c.adm)return{hp:1e308,atk:1e308,range:260,spd:150};
@@ -722,8 +722,9 @@ function render(){
   const dx=$('dex');dx.innerHTML='';
   const total=CH.length,have=CH.filter(c=>S.own[c.n]).length;
   dx.insertAdjacentHTML('beforeend',`<p class="hint">모은 캐릭터 ${have} / ${total}</p>`);
-  for(const g of [...(S.admin?[ADM.g]:[]),...(S.own[IDEA.n]?[IDEA.g]:[]),...ORD,...HCHAIN]){
-    const list=g===ADM.g?[ADM]:g===IDEA.g?[IDEA]:CH.filter(c=>c.g===g),hidden=isHid(g)&&!list.some(c=>S.own[c.n]);
+  const SPC=[...(S.admin&&S.own[ADM.n]?[ADM]:[]),...(S.own[IDEA.n]?[IDEA]:[])];
+  for(const g of [...(SPC.length?[ADM.g]:[]),...ORD,...HCHAIN]){
+    const list=g===ADM.g?SPC:CH.filter(c=>c.g===g),hidden=isHid(g)&&!list.some(c=>S.own[c.n]);
     dx.insertAdjacentHTML('beforeend',`<div class="grade" style="color:${hidden?'#666':GC[g]}">${hidden?'??? (히든 등급)':GR[g]+(isHid(g)?' (히든)':'')}<span>${list.filter(c=>S.own[c.n]).length}/${list.length}</span></div>`);
     const gr=document.createElement('div');gr.className='grid';
     list.forEach(c=>{const o=S.own[c.n],d=document.createElement('div');d.className='ch'+(o?'':' lock');d.style.borderColor=o?GC[g]:'';
