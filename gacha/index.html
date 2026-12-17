@@ -1388,9 +1388,9 @@ function startBattle(k,pvp){
   if(pvp)pvp.team=(pvp.team||[]).filter(t=>t&&BY[t.n]);
   const ai=pvp?{name:pvp.nick,team:pvp.team.map(t=>BY[t.n]),lv:pvp.team.map(t=>t.lv),mul:1,g:Math.max(...pvp.team.map(t=>BY[t.n].g)),o:pvp.o}:newAI(k);
   const U=[];S.eq.forEach((n,i)=>{if(n&&BY[n])U.push(mkUnit(BY[n],'A',140,120+i*120,S.own[n]?.lv||1,1,i))});
-  U.forEach(u=>{if(!u.c.idea)return;const nh=Math.max(u.hp,myBest().bh*.9);u.hp=u.max=nh}); // 아이디어 제공자 버프: 내 최고 캐릭터 체력의 90%
+  U.forEach(u=>{if(!u.c.idea)return;const m=myBest();u.hp=u.max=Math.max(u.hp,m.bh*.9);u.atk=Math.max(u.atk,m.ba*.9)}); // 아이디어 제공자: 최고 캐릭터 체력·대미지의 90% // 아이디어 제공자 버프: 내 최고 캐릭터 체력의 90%
   U.forEach(u=>{if(u.c.adm)return;const t=S.own[u.c.n]?.tr;if(t){if(t.k==='taco'){u.hp*=t.m;u.max*=t.m}else u.atk*=t.m}});
-  ai.team.forEach((c,i)=>{const e=mkUnit(c,'B',820,120+i*120,pvp?ai.lv[i]:1,pvp?1:ai.mul*(k===1?.5:1),i);e.face=-1;e.cd+=.6;if(pvp){const t=pvp.team[i]||{};if(t.tr&&!c.adm&&!c.idea){if(t.tr.k==='taco'){e.hp*=t.tr.m;e.max*=t.tr.m}else e.atk*=t.tr.m}if(c.idea&&pvp.ih>0){e.hp=e.max=Math.max(e.hp,pvp.ih)}}U.push(e)});
+  ai.team.forEach((c,i)=>{const e=mkUnit(c,'B',820,120+i*120,pvp?ai.lv[i]:1,pvp?1:ai.mul*(k===1?.5:1),i);e.face=-1;e.cd+=.6;if(pvp){const t=pvp.team[i]||{};if(t.tr&&!c.adm&&!c.idea){if(t.tr.k==='taco'){e.hp*=t.tr.m;e.max*=t.tr.m}else e.atk*=t.tr.m}if(c.idea&&pvp.ih>0){e.hp=e.max=Math.max(e.hp,pvp.ih)}if(c.idea&&pvp.ia>0)e.atk=Math.max(e.atk,pvp.ia)}U.push(e)});
   B={k,pvp,ai,intro:AUTO&&!pvp?.8:1.8,U,P:[],FX:[],TX:[],t:0,slow:0,cut:null,dcut:null,dom:null,end:null,speed:SPEED,gemSt:!pvp&&evFx('gem')&&k===gemStageK(),shake:0,cards:[]};
   mode='bat';ov.classList.add('on');fit();batBtns();
 }
@@ -1431,8 +1431,8 @@ if(v.c.n==='무감정 신지'&&Math.random()>1e-15){if(Math.random()<.3)say('…
 function fx(o){B.FX.push(Object.assign({l:.5,L:.5},o))}
 const later=(ms,f)=>{const b0=B;setTimeout(()=>{if(B===b0&&!B.end)f()},ms/B.speed)};
 /* 아이디어 제공자 궁극기: 내가 가진 제일 좋은 캐릭터 분신 소환 (소환한 사람이 죽으면 분신도 사라짐, 여러 명 가능) */
-function myBest(){let best=null,bv=-1,bh=0;for(const c of CH){const o=S.own[c.n];if(!o||c.adm||c.idea)continue;const st=stat(c,o.lv),v=st.atk*st.hp;if(v>bv){bv=v;best=c}
-  let h=c.n==='무감정 신지'?1:st.hp*10;if(o.tr&&o.tr.k==='taco')h*=o.tr.m;if(h>bh)bh=h}return{best,lv:best?S.own[best.n].lv:1,bh}}
+function myBest(){let best=null,bv=-1,bh=0,ba=0;for(const c of CH){const o=S.own[c.n];if(!o||c.adm||c.idea)continue;const st=stat(c,o.lv),v=st.atk*st.hp;if(v>bv){bv=v;best=c}
+  let h=c.n==='무감정 신지'?1:st.hp*10;if(o.tr&&o.tr.k==='taco')h*=o.tr.m;if(h>bh)bh=h;let a=st.atk;if(o.tr&&o.tr.k!=='taco')a*=o.tr.m;if(a>ba)ba=a}return{best,lv:best?S.own[best.n].lv:1,bh,ba}}
 function ideaUlt(u){let best=null,bv=-1;
   const pool=u.side==='A'?CH.filter(c=>S.own[c.n]):B.U.filter(v=>v.side===u.side&&!v.minion&&v!==u).map(v=>v.c);
   for(const c of pool){if(c.adm||c.idea)continue;const st=stat(c,u.side==='A'?S.own[c.n].lv:1),v=st.atk*st.hp;if(v>bv){bv=v;best=c}}
@@ -1719,7 +1719,7 @@ function cleanO(o){const d=newAI(1).o;if(!o||typeof o!=='object')return d;const 
 function cleanP(v){if(!v||typeof v!=='object')return null;const num=(x,m)=>Number.isFinite(+x)?Math.max(0,Math.min(m,+x)):0;
   const team=Array.isArray(v.team)?v.team.slice(0,3).filter(t=>t&&BY[t.n]).map(t=>({n:t.n,lv:Math.floor(num(t.lv,9999))||1})):[];
   return{nick:String(v.nick||'???').slice(0,12),best:Math.floor(num(v.best,1e6)),have:Math.floor(num(v.have,999)),pvpW:Math.floor(num(v.pvpW,1e7)),pvpL:Math.floor(num(v.pvpL,1e7)),team,o:cleanO(v.o),t:num(v.t,1e15)}}
-function myDoc(){return{nick:String(S.nick).slice(0,12),best:S.best|0,have:Object.keys(S.own).length,pvpW:S.pvpW|0,pvpL:S.pvpL|0,team:S.eq.filter(n=>n&&BY[n]).map(n=>({n,lv:S.own[n]?.lv||1,tr:S.own[n]?.tr||null})),ih:(()=>{const m=myBest();return Math.max(5e22,m.bh*.9)})(),ib:(()=>{const m=myBest();return m.best?{n:m.best.n,lv:m.lv}:null})(),o:S.outfit,t:Date.now()}}
+function myDoc(){return{nick:String(S.nick).slice(0,12),best:S.best|0,have:Object.keys(S.own).length,pvpW:S.pvpW|0,pvpL:S.pvpL|0,team:S.eq.filter(n=>n&&BY[n]).map(n=>({n,lv:S.own[n]?.lv||1,tr:S.own[n]?.tr||null})),ih:(()=>{const m=myBest();return Math.max(5e22,m.bh*.9)})(),ia:(()=>{const m=myBest();return Math.max(1e22,m.ba*.9)})(),ib:(()=>{const m=myBest();return m.best?{n:m.best.n,lv:m.lv}:null})(),o:S.outfit,t:Date.now()}}
 let syncTimer=0;
 function syncMe(){if(!ON||!ON.db||!ON.id)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>{ON.db.doc('data/users/'+ON.id+'/save').set({json:JSON.stringify(S),t:S.savedAt||Date.now()}).then(()=>{ON.cloud=true;const el=$('onCloud');if(el)el.textContent='☁️ 내 기록이 Claude 계정에 백업됐어요'}).catch(()=>{});ON.db.doc('players/'+ON.id).set(myDoc()).then(()=>{if(ON.status.startsWith('⚠'))ON.status='🟢 온라인 연결됨';renderOnline()}).catch(()=>{ON.status='⚠ 내 기록을 저장하지 못했어요 (게임 주인이 공유할 때 "참여 가능" 이상 권한을 줘야 해요)';renderOnline()})},700)}
 function toast(s){ON.toast=s;renderOnline();const el=$('onToast');if(el){el.textContent=s;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>{el.style.display='none'},5000)}}
