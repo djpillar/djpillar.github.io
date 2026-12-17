@@ -1946,7 +1946,7 @@ setInterval(updEvBanner,1000);
 /* 🔑 숫자 비밀번호를 넣으면 아이디어 제공자를 얻어요 */
 $('pwBtn').onclick=()=>{const v=(prompt('🔑 비밀번호 (숫자)를 입력하세요')||'').replace(/\D/g,'');if(!v)return;
   const h=s=>{let a=5381;for(const ch of s)a=Math.imul(a^ch.codePointAt(0),2654435761)>>>0;return a};
-  if(h(v)===185205189){if(S.own[IDEA.n]){toast('💡 이미 아이디어 제공자가 있어요!');return}S.own[IDEA.n]={lv:1,cnt:1};save();snd(880,.5,'triangle',.08,1.5);toast('💡 아이디어 제공자를 얻었어요! 캐릭터 탭 맨 위에 있어요');render()}
+  if(h(v)===2870384300){if(S.own[IDEA.n]){toast('💡 이미 아이디어 제공자가 있어요!');return}S.own[IDEA.n]={lv:1,cnt:1};save();snd(880,.5,'triangle',.08,1.5);toast('💡 아이디어 제공자를 얻었어요! 캐릭터 탭 맨 위에 있어요');render()}
   else toast('비밀번호가 틀렸어요')};
 
 /* 관리자 비밀 방법: 온라인 탭의 QR 코드를 4번 누르고, 5번째에 3초 동안 꾹 누르면 너를 위한 관리자를 얻어요 */
