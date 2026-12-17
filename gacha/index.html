@@ -1387,6 +1387,8 @@ function mkUnit(c,side,x,y,lv,mul,slot){const st=stat(c,lv,mul),nol=c.src==='놀
 function startBattle(k,pvp){
   const ai=pvp?{name:pvp.nick,team:pvp.team.map(t=>BY[t.n]),lv:pvp.team.map(t=>t.lv),mul:1,g:Math.max(...pvp.team.map(t=>BY[t.n].g)),o:pvp.o}:newAI(k);
   const U=[];S.eq.forEach((n,i)=>{if(n&&BY[n])U.push(mkUnit(BY[n],'A',140,120+i*120,S.own[n]?.lv||1,1,i))});
+  U.forEach(u=>{if(!u.c.idea)return;let bh=0;for(const c of CH){const o=S.own[c.n];if(!o||c.adm||c.idea)continue;let h=c.n==='무감정 신지'?1:stat(c,o.lv).hp*10;if(o.tr&&o.tr.k==='taco')h*=o.tr.m;if(h>bh)bh=h}
+    const nh=Math.max(u.hp,bh*.9);u.hp=u.max=nh}); // 아이디어 제공자 버프: 내 최고 캐릭터 체력의 90%
   U.forEach(u=>{if(u.c.adm)return;const t=S.own[u.c.n]?.tr;if(t){if(t.k==='taco'){u.hp*=t.m;u.max*=t.m}else u.atk*=t.m}});
   ai.team.forEach((c,i)=>{const e=mkUnit(c,'B',820,120+i*120,pvp?ai.lv[i]:1,pvp?1:ai.mul*(k===1?.5:1),i);e.face=-1;e.cd+=.6;U.push(e)});
   B={k,pvp,ai,intro:AUTO&&!pvp?.8:1.8,U,P:[],FX:[],TX:[],t:0,slow:0,cut:null,dcut:null,dom:null,end:null,speed:SPEED,gemSt:!pvp&&evFx('gem')&&k===gemStageK(),shake:0,cards:[]};
