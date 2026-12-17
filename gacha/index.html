@@ -66,6 +66,7 @@ h2{font:400 22px 'Black Han Sans',sans-serif;margin:6px 0 12px}
 .st button:disabled{background:#33334a;color:#888;cursor:default}
 #srvMsg{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;pointer-events:none;width:min(92vw,560px)}#srvMsg .srv{background:linear-gradient(90deg,#052e16,#14532d);border:2px solid #4ade80;color:#fff;font-weight:900;font-size:17px;padding:12px 16px;border-radius:14px;box-shadow:0 6px 24px #000a;text-align:center;animation:srvIn .4s}#srvMsg .srv small{display:block;color:#4ade80;font-size:12px;margin-bottom:2px}@keyframes srvIn{from{transform:translateY(-30px);opacity:0}}
 #gemBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#0c2a33;border:2px solid #67e8f9;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-weight:900}#gemBar button{background:#67e8f9;color:#062028;font-weight:900;padding:8px 12px}#gemBar small{flex-basis:100%;color:#9ddbe6;font-weight:600}
+#pwPad{position:fixed;inset:0;background:#000a;z-index:90;display:none;align-items:center;justify-content:center}#pwPad .pp{background:#1a1a2e;border:2px solid #3a3a60;border-radius:20px;padding:16px;width:min(86vw,300px);box-shadow:0 10px 40px #000}#pwPad .pt{text-align:center;font-weight:900;margin-bottom:10px}#pwPad .pd{background:#0b0b16;border-radius:12px;padding:14px;text-align:right;font-size:26px;font-weight:900;letter-spacing:4px;min-height:34px;margin-bottom:12px;color:#7dffb0}#pwPad .pd.empty{font-size:15px;letter-spacing:0;color:#666}#pwPad .pd.bad{color:#ff5a6a;font-size:18px;letter-spacing:0}#pwPad .pk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#pwPad .pk button{background:#2a2a48;color:#fff;font-size:22px;font-weight:900;padding:14px 0;border-radius:12px}#pwPad .pk button:active{background:#3d3d6a}#pwPad .pk .wide{grid-column:span 1;font-size:16px}#pwPad .pk .go{grid-column:span 2;background:#ffd23f;color:#201000}
 #spinCv{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,177vh);z-index:60;display:none;pointer-events:none}
 #onToast{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:40;background:#ff4a6a;color:#fff;font-weight:900;padding:12px 18px;border-radius:14px;display:none;box-shadow:0 6px 24px #0008}
 #ov{position:fixed;inset:0;z-index:20;background:#000;display:none;touch-action:none}
@@ -1944,10 +1945,19 @@ function drawHam(dt){const g=spinCv.getContext('2d'),h=HAM;h.t+=dt;const old=ctx
 
 setInterval(updEvBanner,1000);
 /* 🔑 숫자 비밀번호를 넣으면 아이디어 제공자를 얻어요 */
-$('pwBtn').onclick=()=>{const v=(prompt('🔑 비밀번호 (숫자)를 입력하세요')||'').replace(/\D/g,'');if(!v)return;
+/* 🔑 계산기 같은 숫자판 */
+const pwPad=document.createElement('div');pwPad.id='pwPad';pwPad.innerHTML='<div class="pp"><div class="pt">🔑 비밀번호</div><div class="pd" id="pwDisp"></div><div class="pk"></div></div>';document.body.appendChild(pwPad);
+(function(){let v='';const disp=$('pwDisp'),pk=pwPad.querySelector('.pk');
+  const show=()=>{disp.textContent=v?'●'.repeat(v.length):'숫자를 눌러요';disp.classList.toggle('empty',!v)};
   const h=s=>{let a=5381;for(const ch of s)a=Math.imul(a^ch.codePointAt(0),2654435761)>>>0;return a};
-  if(h(v)===2870384300){if(S.own[IDEA.n]){toast('💡 이미 아이디어 제공자가 있어요!');return}S.own[IDEA.n]={lv:1,cnt:1};save();snd(880,.5,'triangle',.08,1.5);toast('💡 아이디어 제공자를 얻었어요! 캐릭터 탭 맨 위에 있어요');render()}
-  else toast('비밀번호가 틀렸어요')};
+  const ok=()=>{const x=v;v='';show();if(!x)return;
+    if(h(x)===2870384300){pwPad.style.display='none';if(S.own[IDEA.n]){toast('💡 이미 아이디어 제공자가 있어요!');return}S.own[IDEA.n]={lv:1,cnt:1};save();snd(880,.5,'triangle',.08,1.5);toast('💡 아이디어 제공자를 얻었어요! 캐릭터 탭 맨 위에 있어요');render()}
+    else{disp.textContent='틀렸어요!';disp.classList.add('bad');snd(180,.3,'sawtooth',.06,.5);setTimeout(()=>{disp.classList.remove('bad');show()},800)}};
+  for(const k of['7','8','9','4','5','6','1','2','3','C','0','⌫','닫기','확인']){const b=document.createElement('button');b.textContent=k;
+    if(k==='확인'||k==='닫기')b.className='wide'+(k==='확인'?' go':'');
+    b.onclick=e=>{e.stopPropagation();snd(600,.04,'square',.03);if(/\d/.test(k)){if(v.length<12)v+=k}else if(k==='C')v='';else if(k==='⌫')v=v.slice(0,-1);else if(k==='닫기'){v='';pwPad.style.display='none'}else ok();show()};pk.appendChild(b)}
+  pwPad.onclick=e=>{if(e.target===pwPad){v='';pwPad.style.display='none'}};
+  $('pwBtn').onclick=()=>{v='';show();pwPad.style.display='flex'}})();
 
 /* 관리자 비밀 방법: 온라인 탭의 QR 코드를 4번 누르고, 5번째에 3초 동안 꾹 누르면 너를 위한 관리자를 얻어요 */
 (function(){const q=document.querySelector('.qrBox img');if(!q)return;let n=0,last=0,down=0,hold=0;
