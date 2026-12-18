@@ -1881,7 +1881,7 @@ if(v.c.n==='무감정 신지'&&Math.random()>1e-15){if(Math.random()<.3)say('…
   if(s.side==='A'&&!B.mini)d*=dmgMul();
   if(domOn('heal',v.side))d*=.7;
   d*=rnd(.9,1.1);v.hp-=d;v.hitT=.12;
-  if(!s.minion){s.gauge=Math.min(100,s.gauge+3*(s.c.idea?31:1));s.dg=Math.min(100,s.dg+.8)}v.gauge=Math.min(100,v.gauge+2*(v.c.idea?31:1));v.dg=Math.min(100,v.dg+.5);
+  if(!s.minion){s.gauge=Math.min(100,s.gauge+3*(s.c.idea?3:1));s.dg=Math.min(100,s.dg+.8)}v.gauge=Math.min(100,v.gauge+2*(v.c.idea?3:1));v.dg=Math.min(100,v.dg+.5);
   if(s.c.n==='임좀비'||s.c.imzf)kb=Math.max(kb,1.5)*(s.c.kbm||1); // 원거리 + 넉백
   if(kb&&!v.frozen){const a=Math.atan2(v.y-s.y,v.x-s.x)||0;v.kx+=Math.cos(a)*110*kb;v.ky+=Math.sin(a)*60*kb}
   if(s.imzT>0&&Math.random()<.1&&B.U.filter(m=>m.imzc&&m.side===s.side&&m.hp>0).length<12){const m=mkUnit(s.c,s.side,s.x+rnd(-40,40),clamp(s.y+rnd(-60,60),AY0+40,AY1-20),1,1);m.hp=m.max=s.max;m.atk=s.atk/2;m.minion=true;m.imzc=1;B.U.push(m);say('🧟 증식!',m.x,m.y-80,'#84cc16')}
@@ -1971,7 +1971,7 @@ function stepBat(dt){
     let[t,d]=near(u);
     if(u.owner&&u.owner.hp>0){let gb=null,gd=260;for(const v of b.U)if(v.side!==u.side&&v.hp>0){const q=Math.hypot(v.x-u.owner.x,v.y-u.owner.y);if(q<gd){gd=q;gb=v}}u.guard=!!gb;if(gb){t=gb;d=Math.hypot(gb.x-u.x,gb.y-u.y)}}
     if(!t)continue;u.face=t.x>u.x?1:-1;
-    if(!u.minion){u.gauge+=(u.c.n==='개사기 더미'?60:u.c.idea?8*31:8)*dt*sl;u.dg=Math.min(100,u.dg+3.6*dt*sl)}
+    if(!u.minion){u.gauge+=(u.c.n==='개사기 더미'?60:u.c.idea?8*3:8)*dt*sl;u.dg=Math.min(100,u.dg+3.6*dt*sl)}
     if(u.side==='B'&&u.dg>=100&&!u.minion&&!(B.dom&&B.dom.side==='B')&&b.t>4)castDomain(u);
     if(AUTO&&u.side==='A'&&u.dg>=100&&!u.minion&&!(B.dom&&B.dom.side==='A')&&b.t>3)castDomain(u);
     if(u.gauge>=100&&!u.minion){u.gauge=0;ult(u,t);continue}
