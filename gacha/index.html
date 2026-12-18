@@ -2007,6 +2007,7 @@ function stepBat(dt){
   if(b.mini){if(!b.end)miniBattleCheck(b)}
   else if(!b.end&&(!Bn||!A||b.t>180)){
     const win=!Bn&&A>0;b.end={win,t:0};B.dom=null;
+    if(b.gemSt&&S.best>=2){const old=S.gemSt.k;let k=old;while(k===old)k=1+Math.floor(Math.random()*S.best);S.gemSt={d:dayKey(),k};save();toast(`💎 보석 스테이지가 ${k}스테이지로 바뀌었어요!`)} // 보석 스테이지: 깨도/져도 다른 스테이지로
     if(b.pvp){pvpEnd(b,win);snd(win?660:200,.5,win?'triangle':'sawtooth',.07,win?1.5:.5);return}
     if(win){const r=reward(b.k)*moneyMul();S.money+=r;b.end.r=r;if(b.k>S.best)S.best=b.k;if(b.gemSt){if(Math.random()<.67){S.gems=(S.gems|0)+1;toast('💎 특성 보석을 얻었어요! (뽑기 탭에서 설치할 수 있어요)')}else toast('💎 이번엔 보석이 안 나왔어요… (67% 확률)')}save();snd(660,.5,'triangle',.08,1.5);setTimeout(()=>snd(990,.6,'triangle',.08,1.3),180)}else snd(200,.6,'sawtooth',.06,.5);
     const nx=b.k+1;
