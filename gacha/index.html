@@ -823,7 +823,7 @@ function drawChar(c2,c,x,y,s,t=0,face=1){
   c2.restore();ctx=old;
 }
 const MINIC={};
-function miniImg(c,size,dark){const k=c.n+'|'+size+'|'+(dark?1:0);let u=MINIC[k];if(!u){u=MINIC[k]=mini(c,size,dark).toDataURL()}const im=new Image();im.src=u;im.width=im.height=size*2;im.style.width=im.style.height=size*2+'px';im.decoding='async';return im}
+function miniImg(c,size,dark){const k=c.n+'|'+size+'|'+(dark?1:0);let u=MINIC[k];if(!u){u=MINIC[k]=mini(c,size,dark);return u.cloneNode?(()=>{const v=document.createElement('canvas');v.width=u.width;v.height=u.height;v.getContext('2d').drawImage(u,0,0);return v})():u}const v=document.createElement('canvas');v.width=u.width;v.height=u.height;v.getContext('2d').drawImage(u,0,0);return v}
 function mini(c,size=64,dark=false){const cv=document.createElement('canvas');cv.width=cv.height=size*2;const c2=cv.getContext('2d');
   if(dark){c2.filter='brightness(0)';}drawChar(c2,c,size,size*1.18,size/36);return cv}
 
