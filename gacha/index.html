@@ -947,8 +947,8 @@ function render(){
     if(n&&BY[n]){d.appendChild(mini(BY[n],26));d.insertAdjacentHTML('beforeend',`<b>${n}</b><span style="color:${GC[BY[n].g]}">${GR[BY[n].g]} · Lv.${S.own[n]?.lv||1}${S.own[n]?.tr?' '+TRS[S.own[n].tr.k].e:''}</span>`)}
     else d.innerHTML=`<b>${i+1}번 칸</b>비어 있음`;
     d.onclick=()=>{if(selSlot===i&&S.eq[i]){S.eq[i]=null;save()}selSlot=i;render()};sl.appendChild(d)});
-  // 도감
-  const dx=$('dex');dx.innerHTML='';
+  // 도감 (렉 줄이기: 캐릭터 탭을 볼 때만 새로 그림)
+  const dx=$('dex');if($('pChar')&&$('pChar').classList.contains('on')){dx.innerHTML='';
   const total=CH.length,have=CH.filter(c=>S.own[c.n]).length;
   dx.insertAdjacentHTML('beforeend',`<p class="hint">모은 캐릭터 ${have} / ${total}</p>`);
   const SPC=[...(S.admin&&S.own[ADM.n]?[ADM]:[]),...(S.own[IDEA.n]?[IDEA]:[])];
@@ -963,7 +963,7 @@ function render(){
       else d.insertAdjacentHTML('beforeend','<b>???</b><small>아직 없음</small>');
       gr.appendChild(d)});
     dx.appendChild(gr);
-  }
+  }}
   // 스테이지
   const sw=$('stages');sw.innerHTML='';
   const last=Math.max(S.best+4,5);
@@ -2001,8 +2001,8 @@ function stepBat(dt){
     if(p.kind==='car'||p.kind==='train'){p.x+=p.vx*dt;for(const v of b.U)if(v.side!==p.s.side&&v.hp>0&&!p.hitSet.has(v)&&Math.abs(v.y-p.y)<34&&Math.abs(v.x-p.x)<(p.kind==='train'?70:40)){p.hitSet.add(v);hit(p.s,v,p.s.atk*(p.kind==='train'?2:1.4),'#ff8a5a',3,true)}if(p.x<-200||p.x>W+200)p.dead=1;continue}
     const dx=p.t.x-p.x,dy=p.t.y-14-p.y,d=Math.hypot(dx,dy);if(d<p.sp*dt||p.t.hp<=0){if(p.t.hp>0)hit(p.s,p.t,p.s.atk,'#fff',.6,true);p.dead=1}else{p.x+=dx/d*p.sp*dt;p.y+=dy/d*p.sp*dt}}
   b.P=b.P.filter(p=>!p.dead);
-  for(const f of b.FX){f.l-=dt;if(f.k==='p'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=600*dt}}b.FX=b.FX.filter(f=>f.l>0);
-  for(const t of b.TX){t.l-=dt;t.y-=40*dt}b.TX=b.TX.filter(t=>t.l>0);
+  for(const f of b.FX){f.l-=dt;if(f.k==='p'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=600*dt}}b.FX=b.FX.filter(f=>f.l>0);if(b.FX.length>350)b.FX.splice(0,b.FX.length-350);
+  for(const t of b.TX){t.l-=dt;t.y-=40*dt}b.TX=b.TX.filter(t=>t.l>0);if(b.TX.length>60)b.TX.splice(0,b.TX.length-60);
   const A=alive('A').filter(u=>!u.minion).length,Bn=alive('B').filter(u=>!u.minion).length;
   if(b.mini){if(!b.end)miniBattleCheck(b)}
   else if(!b.end&&(!Bn||!A||b.t>180)){
@@ -2266,7 +2266,10 @@ function wkState(){if(window.__evForce!==undefined&&window.__wkForce===undefined
     if(r<60)return{phase:'vote',wk:1,R,left:60-r,fx:[]};
     if(!R.winner)R.winner=(R.ca+(R.my==='a'?1:0))>=(R.cb+(R.my==='b'?1:0))?R.a:R.b;
     return{phase:'run',wk:1,R,fx:[R.winner],left:360-r}}}return null}
-function evState(){const t=evSecs();if(t<0)return null; // 평일 깜짝 이벤트 없앰
+let EVC=null,EVCt=0;
+function evState(){const now=performance.now();if(EVC!==undefined&&now-EVCt<200&&window.__evSkip===EVC_s)return EVC;EVCt=now;EVC_s=window.__evSkip;return EVC=evState0()}
+let EVC_s;
+function evState0(){const t=evSecs();if(t<0)return null; // 평일 깜짝 이벤트 없앰
 
   if(evDay()===0)return sunState(t);
   return satState(t)}
