@@ -822,6 +822,8 @@ function drawChar(c2,c,x,y,s,t=0,face=1){
   if(c.g===10){c2.strokeStyle='#fff';c2.globalAlpha=.25+.2*Math.sin(t*3);c2.lineWidth=1;c2.strokeRect(-24,-50,48,80);c2.globalAlpha=1}
   c2.restore();ctx=old;
 }
+const MINIC={};
+function miniImg(c,size,dark){const k=c.n+'|'+size+'|'+(dark?1:0);let u=MINIC[k];if(!u){u=MINIC[k]=mini(c,size,dark).toDataURL()}const im=new Image();im.src=u;im.width=im.height=size*2;im.style.width=im.style.height=size*2+'px';im.decoding='async';return im}
 function mini(c,size=64,dark=false){const cv=document.createElement('canvas');cv.width=cv.height=size*2;const c2=cv.getContext('2d');
   if(dark){c2.filter='brightness(0)';}drawChar(c2,c,size,size*1.18,size/36);return cv}
 
@@ -955,9 +957,10 @@ function render(){
   for(const g of [...(SPC.length?[ADM.g]:[]),...ORD,...HCHAIN,207,208,209,210,211,212,HACK]){
     const list=g===ADM.g?SPC:CH.filter(c=>c.g===g),hidden=(isHid(g)||g>=206)&&!list.some(c=>S.own[c.n]);
     dx.insertAdjacentHTML('beforeend',`<div class="grade" style="color:${hidden?'#666':GC[g]}">${hidden?'??? (히든 등급)':GR[g]+(isHid(g)?' (히든)':'')}<span>${list.filter(c=>S.own[c.n]).length}/${list.length}</span></div>`);
+    const haveG=list.filter(c=>S.own[c.n]).length;if(!haveG){dx.insertAdjacentHTML('beforeend',`<p class="hint" style="margin:2px 0 10px">🔒 아직 없음 (${list.length}명)</p>`);continue}
     const gr=document.createElement('div');gr.className='grid';
     list.forEach(c=>{const o=S.own[c.n],d=document.createElement('div');d.className='ch'+(o?'':' lock');d.style.borderColor=o?GC[g]:'';
-      d.appendChild(mini(c,32,!o));
+      d.appendChild(miniImg(c,32,!o));
       if(o){const st=stat(c,o.lv);d.insertAdjacentHTML('beforeend',`<span class="lv">Lv.${o.lv}</span><b>${c.n}</b><small>${SRC[c.src]}</small><br><small>${c.n==='임좀비'?'❤️최고의 120% ⚔️최고의 139%':`❤️${fmt(st.hp)} ⚔️${fmt(st.atk)}`}</small><br><small style="color:${GC[g]}">💥${c.ult}</small><br><small style="color:#ff8af0">🌀${DOM[c.n]?.n||''}</small>${o.tr?`<br><small style="color:${TRS[o.tr.k].col}">${trTxt(o.tr)}</small>`:''}`);
         d.onclick=()=>{S.eq[selSlot]=c.n;selSlot=(selSlot+1)%3;save();render()}}
       else d.insertAdjacentHTML('beforeend','<b>???</b><small>아직 없음</small>');
@@ -2065,7 +2068,7 @@ function drawBat(dt){
   const b=B;
   if(b.ucut){b.ucut.t+=dt;if(b.ucut.t>4.2){for(const v of b.U)if(v.side!==b.ucut.u.side&&v.hp>0&&!v.c.adm){v.hp=0}b.ucut=null}}
   else if(b.dcut){b.dcut.t+=dt}
-  else if(b.intro>0){b.intro-=dt}else if(!b.end){b.rt=(b.rt||0)+dt;if(!b.mini&&!b.gemSt&&!b.f20&&b.rt>=30&&b.speed<20){b.f20=1;b.speed=20;toast('⏩ 30초가 지나서 20배속!')}let t=dt*(b.gemSt?1:(!b.mini&&!b.pvp?Math.max(b.speed,evSpeed()):b.speed));if(b.slow>0){b.slow-=dt;t*=.25}while(t>0){const s=Math.min(t,.02);stepBat(s);t-=s}}else b.end.t+=dt;
+  else if(b.intro>0){b.intro-=dt}else if(!b.end){b.rt=(b.rt||0)+dt;if(!b.mini&&!b.gemSt&&!b.f20&&b.rt>=30&&b.speed<20){b.f20=1;b.speed=20;toast('⏩ 30초가 지나서 20배속!')}let t=dt*(b.gemSt?1:(!b.mini&&!b.pvp?Math.max(b.speed,evSpeed()):b.speed));if(b.slow>0){b.slow-=dt;t*=.25}{const n=Math.max(1,Math.min(12,Math.ceil(t/.02))),s=t/n;for(let i=0;i<n&&!b.end;i++)stepBat(s)}}else b.end.t+=dt; // 렉 줄이기: 빠른 배속이어도 한 프레임에 최대 12번만 계산
   b.shake=Math.max(0,b.shake-dt);
   ctx.save();if(b.shake>0)ctx.translate(rnd(-6,6),rnd(-6,6));
   const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#141432');g.addColorStop(1,'#0a0a18');ctx.fillStyle=g;ctx.fillRect(-10,-10,W+20,H+20);stars(b.t*.3,.35);
@@ -2188,8 +2191,9 @@ function cleanP(v){if(!v||typeof v!=='object')return null;const num=(x,m)=>Numbe
   const team=Array.isArray(v.team)?v.team.slice(0,3).filter(t=>t&&BY[t.n]).map(t=>({n:t.n,lv:Math.floor(num(t.lv,9999))||1})):[];
   return{nick:String(v.nick||'???').slice(0,12),best:Math.floor(num(v.best,1e6)),have:Math.floor(num(v.have,999)),pvpW:Math.floor(num(v.pvpW,1e7)),pvpL:Math.floor(num(v.pvpL,1e7)),team,o:cleanO(v.o),t:num(v.t,1e15)}}
 function myDoc(){return{nick:String(S.nick).slice(0,12),best:S.best|0,have:Object.keys(S.own).length,pvpW:S.pvpW|0,pvpL:S.pvpL|0,team:S.eq.filter(n=>n&&BY[n]).map(n=>({n,lv:S.own[n]?.lv||1,tr:S.own[n]?.tr||null})),ih:(()=>{const m=myBest();return Math.max(5e22,m.bh*.99)})(),zh:(()=>{const m=myBest(true);return m.bh*1.2})(),za:(()=>{const m=myBest(true);return m.ba*1.39})(),ia:(()=>{const m=myBest();return Math.max(1e22,m.ba*.99)})(),ib:(()=>{const m=myBest();return m.best?{n:m.best.n,lv:m.lv}:null})(),o:S.outfit,t:Date.now()}}
-let syncTimer=0;
-function syncMe(){if(!ON||!ON.db||!ON.id)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>{ON.db.doc('data/users/'+ON.id+'/save').set({json:JSON.stringify(S),t:S.savedAt||Date.now()}).then(()=>{ON.cloud=true;const el=$('onCloud');if(el)el.textContent='☁️ 내 기록이 Claude 계정에 백업됐어요'}).catch(()=>{});ON.db.doc('players/'+ON.id).set(myDoc()).then(()=>{if(ON.status.startsWith('⚠'))ON.status='🟢 온라인 연결됨';renderOnline()}).catch(()=>{ON.status='⚠ 내 기록을 저장하지 못했어요 (게임 주인이 공유할 때 "참여 가능" 이상 권한을 줘야 해요)';renderOnline()})},700)}
+let syncTimer=0,lastSync=0;
+function syncMe(now){if(!ON||!ON.db||!ON.id)return;if(syncTimer&&!now)return;clearTimeout(syncTimer);const wait=now?0:lastSync?Math.max(0,20000-(Date.now()-lastSync)):700;syncTimer=setTimeout(()=>{syncTimer=0;lastSync=Date.now();ON.db.doc('data/users/'+ON.id+'/save').set({json:JSON.stringify(S),t:S.savedAt||Date.now()}).then(()=>{ON.cloud=true;const el=$('onCloud');if(el)el.textContent='☁️ 내 기록이 Claude 계정에 백업됐어요'}).catch(()=>{});ON.db.doc('players/'+ON.id).set(myDoc()).then(()=>{if(ON.status.startsWith('⚠'))ON.status='🟢 온라인 연결됨';renderOnline()}).catch(()=>{ON.status='⚠ 내 기록을 저장하지 못했어요 (게임 주인이 공유할 때 "참여 가능" 이상 권한을 줘야 해요)';renderOnline()})},wait)}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&syncTimer)syncMe(true)});
 function toast(s){ON.toast=s;renderOnline();const el=$('onToast');if(el){el.textContent=s;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>{el.style.display='none'},5000)}}
 async function onlineInit(){
   if(!window.claude||!window.claude.use){ON.status=LOGIN_MSG;ON.off=true;renderOnline();return}
@@ -2214,7 +2218,9 @@ async function onlineInit(){
       renderOnline()},()=>{});
   }
 }
-function renderOnline(){
+let ROt=0,ROq=0;
+function renderOnline(){if(!($('pOnline')&&$('pOnline').classList.contains('on')))return;const n=performance.now();if(n-ROt<500){if(!ROq)ROq=setTimeout(()=>{ROq=0;renderOnline()},500);return}ROt=n;renderOnline0()}
+function renderOnline0(){
   const w=$('onWrap');if(!w||!ON)return;
   $('onStatus').textContent=ON.status;
   $('onNick').value=document.activeElement===$('onNick')?$('onNick').value:S.nick;
