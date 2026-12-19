@@ -2266,7 +2266,8 @@ function wkState(){if(window.__evForce!==undefined&&window.__wkForce===undefined
     if(r<60)return{phase:'vote',wk:1,R,left:60-r,fx:[]};
     if(!R.winner)R.winner=(R.ca+(R.my==='a'?1:0))>=(R.cb+(R.my==='b'?1:0))?R.a:R.b;
     return{phase:'run',wk:1,R,fx:[R.winner],left:360-r}}}return null}
-function evState(){const t=evSecs();if(t<0)return wkState();
+function evState(){const t=evSecs();if(t<0)return null; // 평일 깜짝 이벤트 없앰
+
   if(evDay()===0)return sunState(t);
   return satState(t)}
 function evOn(){return!!evState()}
@@ -2274,7 +2275,7 @@ function evFx(k){const e=evState();return!!e&&e.fx.includes(k)}
 const mmss=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function evNextText(){const d=new Date();for(let i=0;i<8;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i,21,0,0);if((x.getDay()===6||x.getDay()===0)&&x>d){const h=Math.floor((x-d)/36e5),m=Math.floor((x-d)/6e4)%60;return(h>=24?Math.floor(h/24)+'일 ':'')+(h%24)+'시간 '+m+'분 뒤'}}return''}
 function updEvBanner(){const el=$('evBanner');if(!el)return;const e=evState(),vb=$('evVote');
-  if(!e){el.className='evb';$('evText').textContent='🎉 주말 이벤트: 토·일 밤 9시~12시 (다음 이벤트까지 '+evNextText()+') · 평일 오전 8시~12시엔 아주 가끔 깜짝 이벤트!';if(SPEED===67)SPEED=4;vb.style.display='none';return}
+  if(!e){el.className='evb';$('evText').textContent='🎉 주말 이벤트: 토·일 밤 9시~12시 (다음 이벤트까지 '+evNextText()+')';if(SPEED===67)SPEED=4;vb.style.display='none';return}
   el.className='evb on';spinCheck(e);satTick(e);if(e.sat){satBanner(e);return}
   if(e.sun2){sun2Tick(e);sun2Banner(e);return}
   if(e.wk&&!e.R.toast){e.R.toast=1;toast('⚡ 평일 깜짝 이벤트가 터졌어요!! (1초마다 0.005% 확률)')}
