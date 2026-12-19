@@ -640,6 +640,7 @@ function fresh(){return{money:100,own:{},eq:[null,null,null],best:0,seen:[]}}
 try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
 if(S.own){const MG={"별무덤 신자": "물감 신지", "별무덤 각성 신자": "물감 신지", "거울감옥 신자": "긍정적 신지", "거울감옥 각성 신자": "긍정적 신지", "뒤집힌세계 신자": "꿈의 신지", "뒤집힌세계 각성 신자": "꿈의 신지", "붉은달 신자": "악몽의 신지", "붉은달 각성 신자": "악몽의 신지", "침묵의숲 신자": "버그 신지", "침묵의숲 각성 신자": "버그 신지", "부서진시계 신자": "바이러스-404 신지", "부서진시계 각성 신자": "바이러스-404 신지", "황혼 신자": "처형자 신지", "황혼 각성 신자": "처형자 신지", "잿빛왕좌 신자": "왕 신지", "잿빛왕좌 각성 신자": "왕 신지", "유리바다 신자": "치명적 바이러스 신지", "유리바다 각성 신자": "치명적 바이러스 신지", "무지개심연 신자": "불가능 신지", "무지개심연 각성 신자": "불가능 신지", "무감정 신자": "무감정 신지"};for(const o in MG){if(S.own[o]){const nn=MG[o];if(S.own[nn]){S.own[nn].lv+=S.own[o].lv;S.own[nn].cnt+=S.own[o].cnt}else S.own[nn]=S.own[o];delete S.own[o]}}if(S.eq)S.eq=S.eq.map(n=>MG[n]||n)}
 if(S.admin)S.money=1e308;
+for(const n in S.own||{}){const t=S.own[n]&&S.own[n].tr;if(t&&t.k==='hacker'&&t.m<44.444)t.m=44.444}
 if(S.own&&S.own['무한 궁극기 더미']){S.own['개사기 더미']=S.own['무한 궁극기 더미'];delete S.own['무한 궁극기 더미'];S.eq=S.eq.map(n=>n==='무한 궁극기 더미'?'개사기 더미':n)}
 function save(){if(!isFinite(S.money)||S.money>1e300)S.money=1e300;if(S.admin)S.money=1e308;S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof syncMe==='function')syncMe()}
 
@@ -938,7 +939,7 @@ function render(){
   // 캡슐
   const cw=$('caps');cw.innerHTML='';
   let gb=$('gemBar');if(!gb){gb=document.createElement('div');gb.id='gemBar';cw.parentNode.insertBefore(gb,cw)}
-  gb.style.display=(S.gems|0)>0||(S.hgems|0)>0||GEMARM?'flex':'none';gb.innerHTML=`💎 특성 보석 ${S.gems|0}개 <button>${GEMARM&&GEMARM!=='h'?'✅ 설치됨! 깔 캡슐을 골라요 (누르면 취소)':'보석 설치하기'}</button>${(S.hgems|0)>0||GEMARM==='h'?` 💻 해커 특성 보석 ${S.hgems|0}개 <button class="hk">${GEMARM==='h'?'✅ 설치됨! (누르면 취소)':'해커 보석 설치'}</button>`:''}<small>보석을 설치하고 캡슐을 까면, 그 캡슐에서 나온 캐릭터에 특성 1개가 꼭 붙어요 (실버·골드·다이아·에메랄드·루비·레인보우·관리자·타코)</small>`;
+  gb.style.display=(S.gems|0)>0||(S.hgems|0)>0||GEMARM?'flex':'none';gb.innerHTML=`💎 특성 보석 ${S.gems|0}개 <button>${GEMARM&&GEMARM!=='h'?'✅ 설치됨! 깔 캡슐을 골라요 (누르면 취소)':'보석 설치하기'}</button>${(S.hgems|0)>0||GEMARM==='h'?` 💻 해커 특성 보석 ${S.hgems|0}개 <button class="hk">${GEMARM==='h'?'✅ 설치됨! (누르면 취소)':'해커 보석 설치'}</button>`:''}<small>보석을 설치하고 캡슐을 까면, 그 캡슐에서 나온 캐릭터에 특성 1개가 꼭 붙어요 (실버·골드·다이아·에메랄드·루비·레인보우·관리자·타코${hackUnl()?'·해커':''})</small>`;
   gb.querySelector('button').onclick=()=>{GEMARM=GEMARM&&GEMARM!=='h'?false:'n';render()};const hb=gb.querySelector('button.hk');if(hb)hb.onclick=()=>{GEMARM=GEMARM==='h'?false:'h';render()};
   (hackOn()?[...CAPS,hcap()]:CAPS).forEach((cp,i)=>{const d=document.createElement('div');d.className='cap'+(cp.hack?' hackcap':'');
         d.innerHTML=`<div class="gem" style="color:${GC[cp.s]}"><i></i></div><b>${cp.n}</b><small>${cp.hack?'좀비에서 시작 · 터치 5번 · 값 = 이벤트 시작 때 돈의 1/40<br>📊 능력치 공개 (⬆️ = 터치 1번마다 다음 등급으로 오를 확률, 행운 포함)<table class="zst">'+zStats()+'</table>':GR[cp.s]+'에서 시작 · 터치 '+tapsOf(cp.s)+'번<br>등급이 오르면 터치 횟수가 새로 채워져요'}</small><button>${fmt(cp.cost)}원</button>`;
@@ -1015,7 +1016,7 @@ function capTap(){
   const L=Math.min(300,luckMul());
   if(c.cp.hack){ // 💻 해커 캡슐: 좀비 → 좀비 플러스 → 좀비 프로 → 좀비 맥스 → 좀비 킹 → 해커
     const zi=ZCH.indexOf(c.tier),nx=ZCH[zi+1];if(nx!==undefined&&Math.random()<Math.min(.9,ZP[zi]*L)){c.queue.push(nx);c.tier=nx;c.taps=c.max=tapsOf(c.tier)}
-  }else if(c.tier!==HACK&&!isHid(c.tier)&&hackOn()&&c.tier>=12&&Math.random()<Math.min(.2,.0005*L)){ // 💻 해커 등급
+  }else if(c.tier!==HACK&&!isHid(c.tier)&&c.tier>=12&&c.tier<=TOPG&&(hackOn()?Math.random()<Math.min(.2,.0005*L):hackUnl()&&Math.random()<Math.min(.1,.0002*L))){ // 💻 해커 히든 등급
     c.queue.push(HACK);c.tier=HACK;c.taps=c.max=tapsOf(c.tier);
   }else if(c.tier===HACK){ // 해커는 끝
   }else if(isHid(c.tier)){ // 히든 등급 안에서
@@ -1047,9 +1048,9 @@ function finishCap(){
     if(o){o.lv++;o.cnt++}else S.own[ch.n]={lv:1,cnt:1};
     if(!S.eq.some(n=>n))S.eq[0]=ch.n;
     let tr=null;const ee=evState();
-    if(c.gem==='h')tr=giveTr(ch.n,'hacker',44);
+    if(c.gem==='h')tr=giveTr(ch.n,'hacker',44.444);
     else if(c.gem){const x=rollGemTr();tr=giveTr(ch.n,x[0],x[1])}
-    else if(ee&&ee.sun2&&(ee.phase==='hack'||ee.phase==='rain')){const x=ee.phase==='hack'?['hacker',44,.044]:['rainbow',10,.05];if(Math.random()<x[2])tr=giveTr(ch.n,x[0],x[1])}
+    else if(ee&&ee.sun2&&(ee.phase==='hack'||ee.phase==='rain')){const x=ee.phase==='hack'?['hacker',44.444,.044]:['rainbow',10,.05];if(Math.random()<x[2])tr=giveTr(ch.n,x[0],x[1])}
     else if(ee&&ee.sat&&ee.phase==='tr'){const x=EVTR[ee.tr];if(Math.random()<x[2])tr=giveTr(ch.n,x[0],x[1])}
     save();c.res={ch,isNew,lv:S.own[ch.n].lv,tr};c.phase='reveal';c.t=0;snd(880,.5,'triangle',.08,1.5);
     for(let k=0;k<60;k++){const a=rnd(0,PI2),v=rnd(100,500);c.parts.push({x:W/2,y:H/2-30,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1.2,col:GC[c.tier]})}
@@ -2343,7 +2344,9 @@ function sunState(t){const o={sun2:1,t};let R=null;if(t>=SUN.spin)R=sunRoll(0);
   return{...o,phase,fx:[],mul:m,R,cut,left,spinAge:phase==='spin'?t-SUN.spin:-1}}
 const hackOn=()=>{const e=evState();return!!e&&e.sun2&&e.phase==='hack'};
 function hkStart(){const k=dayKey();if(!S.hk||S.hk.d!==k){S.hk={d:k,start:S.money};save()}return S.hk.start}
-const ZCH=[207,208,209,210,211,212,206],ZP=[.25,.15,.08,.04,.015,.005];
+const ZCH=[207,208,209,210,211,212],ZP=[.25,.15,.08,.04,.015]; // 좀비 히든: 좀비 → … → 임좀비 (해커는 따로)
+/* 💻 해커 히든: 일요일 해커 이벤트가 끝난 뒤(12/20 밤 9:22:15)부터 계속, 보통 캡슐에서 갈 수 있음 */
+const HACK_UNL=Date.UTC(2026,11,20,12,22,15);const hackUnl=()=>window.__hackUnl!==undefined?!!window.__hackUnl:Date.now()>=HACK_UNL;
 function hcap(){const p=Math.max(100,Math.floor(hkStart()/40));return{n:'💻 해커 캡슐',cost:p,s:207,p:.22,d:.7,hack:1}}
 function zStats(){const L=luckMul();return ZCH.map((g,i)=>{const c=CH.find(c=>c.g===g),st=stat(c,1);return`<tr><td style="color:${GC[g]}">${GR[g]}</td><td>${g===212?'❤️최고의 120%':'❤️'+fmt(st.hp*10)}</td><td>${g===212?'⚔️최고의 139%':'⚔️'+fmt(st.atk)}</td><td>${i?'⬆️'+(Math.min(90,ZP[i-1]*L*100)).toFixed(1)+'%':'시작'}</td></tr>`}).join('')}
 function evSpeed(){const e=evState();if(!e)return 1;if(e.mul)return e.mul.speed;return e.fx&&e.fx.includes('fin')?20:1}
@@ -2360,7 +2363,7 @@ function sun2Banner(e){const T=$('evText');$('evVote').style.display='none';cons
   const fx=[m.money>1?`💰 돈 ${m.money}배`:'',m.luck>1?`🍀 행운 ${m.luck>=99999?'∞':m.luck}배`:'',m.speed>1?`⚡ ${m.speed}배속`:'',m.dmg>1?`⚔️ 대미지 ${m.dmg}배`:''].filter(Boolean).join(' · ');
   const L=e.left?` (${mmss(e.left)} 남음)`:'';
   T.textContent={open:'🔨 관리자가 망치를 들었다…!',abuse:`🛠️ 어드민 어뷰즈! ${fx} · 🎡 돌림판까지${L}`,spin:`🎡 돌림판 결과: ${R&&(R.mult===99999?'🍀 행운 인피니티':R.label)} · ${fx}${L}`,
-    boost:`🔥 이 기세를 몰아서 뽑자구요!! ${fx}${L}`,wall:'🧱 어…? 망치가 코드 벽에 막혔다…!',hack:`💻 해커 이벤트!! ${fx} · 해커 특성(공격 ×44) 4.4% · 💻 해커 캡슐 등장${L}`,
+    boost:`🔥 이 기세를 몰아서 뽑자구요!! ${fx}${L}`,wall:'🧱 어…? 망치가 코드 벽에 막혔다…!',hack:`💻 해커 이벤트!! ${fx} · 해커 특성(공격 ×44.444) 4.4% · 💻 해커 캡슐 등장${L}`,
     ban:'🔨 관리자가 해커를 밴했습니다!',rain:`🌈 레인보우 이벤트! ${fx} · 레인보우 특성(공격 ×10) 5%${L}`,after:`🎁 보너스 ${fx}${L}`,done:'🌙 일요일 이벤트 끝! 다음 주말에 또 만나요'}[e.phase]}
 /* ---------- 컷씬 (모든 사람 같은 시간) ---------- */
 let SC=null;
@@ -2453,7 +2456,7 @@ const GEMTR=[['silver',1.5,36.7],['gold',2,20],['dia',3,15],['emer',5,12.5],['ru
 const EVTR={silver:['silver',1.5,.367],gold:['gold',2,.2],taco:['taco',2,.15]};
 const trTxt=t=>t?`${TRS[t.k].e} ${TRS[t.k].n}(${t.k==='taco'?'체력':'공격'} ×${t.m})`:'';
 function giveTr(n,k,m){const o=S.own[n];if(!o||BY[n]?.adm)return null;const t={k,m};const old=o.tr;if(!old||m>old.m){o.tr=t;return{t,kept:false}}return{t,kept:true,old}}
-function rollGemTr(){const tot=GEMTR.reduce((a,x)=>a+x[2],0);let r=Math.random()*tot;for(const x of GEMTR){if((r-=x[2])<0)return x}return GEMTR[0]}
+function rollGemTr(){const L=hackUnl()?[...GEMTR,['hacker',44.444,4.4]]:GEMTR;const tot=L.reduce((a,x)=>a+x[2],0);let r=Math.random()*tot;for(const x of L){if((r-=x[2])<0)return x}return L[0]} // 해커 이벤트가 끝나면 해커 특성(×44.444)도 보석에서 나옴
 const SATV={};
 function satVote(){const k=dayKey();return SATV[k]||(SATV[k]={my:null})}
 function satCounts(r){const V=satVote(),p=Math.min(1,r/57),q=1-p;
