@@ -626,7 +626,7 @@ function stat(c,lv=1,mul=1){
   if(c.adm)return{hp:1e308,atk:1e308,range:260,spd:150};
   if(c.idea)return{hp:5e22,atk:1e22,range:230,spd:110};
   let k=Math.pow(1.85,ordOf(c.g))*(1+.15*(lv-1))*c.f*mul;
-  if(isHid(c.g)&&mul===1){const cap=9.9e12/(c.role==='m'?150:100);if(k>cap)k=cap} // 히든 캐릭터는 체력 10조를 넘지 않음
+  if(isHid(c.g)&&mul===1){const hi=HCHAIN.indexOf(c.g);k=1.2e32*Math.pow(1.4,hi)*(1+.15*(lv-1))*c.f/(c.role==='m'?150:100)} // 히든(언더테일·심판자 이상)은 체력 1구(1e32) 넘음, 위 등급일수록 더 셈
   if(c.n==='무감정 신지')return{hp:1,atk:4.44e70,range:230,spd:110};
   return{hp:(c.role==='m'?150:100)*k,atk:(c.role==='m'?12:13)*k,range:c.role==='m'?58:230,spd:c.role==='m'?120:90};
 }
