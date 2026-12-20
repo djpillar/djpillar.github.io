@@ -71,6 +71,7 @@ h2{font:400 22px 'Black Han Sans',sans-serif;margin:6px 0 12px}
 #zWrap{position:fixed;inset:0;z-index:95;background:#000}#zWrap iframe{width:100%;height:100%;border:0}
 .zcard{background:linear-gradient(135deg,#0b1f0b,#1a0d0d);border:2px solid #84cc16;border-radius:16px;padding:12px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}.zcard .zt b{color:#a3e635;font-size:17px}.zcard small{display:block;color:#bbb}.zcard .zgo{background:#84cc16;color:#0b1f0b;font-weight:900;padding:12px;font-size:17px}.zcard .ztok{font-weight:900;color:#ffd23f}.zshop{display:flex;flex-wrap:wrap;gap:6px}.zshop button{font-size:12px;padding:7px 9px;font-weight:800}.zshop .zt1{background:#2a3a1a;color:#d9f99d}.zshop .zt2{background:#3a2a1a;color:#fde68a}.zshop .zt3{background:#5a1010;color:#fecaca}.zshop button:disabled{opacity:.4}
 #evPage .card{background:#1a1530;border:2px solid #ffd23f;border-radius:16px;padding:16px;text-align:center}#evPage .card b{font-size:20px}#evPage .card .main{font-size:20px;padding:14px 18px}#gemBar button.zg{background:#84cc16}
+#pvBar{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:99;background:#1e1b4b;border:2px solid #a78bfa;color:#fff;font-weight:900;padding:8px 12px;border-radius:999px;display:flex;gap:8px;align-items:center;font-size:14px;box-shadow:0 4px 20px #000a}#pvBar button{background:#a78bfa;color:#1e1b4b;font-weight:900;padding:5px 10px;border-radius:999px}
 #spinCv{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,177vh);z-index:60;display:none;pointer-events:none}
 #onToast{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:40;background:#ff4a6a;color:#fff;font-weight:900;padding:12px 18px;border-radius:14px;display:none;box-shadow:0 6px 24px #0008}
 #ov{position:fixed;inset:0;z-index:20;background:#000;display:none;touch-action:none}
@@ -646,7 +647,7 @@ if(S.own){const MG={"별무덤 신자": "물감 신지", "별무덤 각성 신�
 if(S.admin)S.money=1e308;
 for(const n in S.own||{}){const t=S.own[n]&&S.own[n].tr;if(t&&t.k==='hacker'&&t.m<44.444)t.m=44.444}
 if(S.own&&S.own['무한 궁극기 더미']){S.own['개사기 더미']=S.own['무한 궁극기 더미'];delete S.own['무한 궁극기 더미'];S.eq=S.eq.map(n=>n==='무한 궁극기 더미'?'개사기 더미':n)}
-function save(){if(!isFinite(S.money)||S.money>1e300)S.money=1e300;if(S.admin)S.money=1e308;S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof syncMe==='function')syncMe()}
+function save(){if(window.__preview)return;if(!isFinite(S.money)||S.money>1e300)S.money=1e300;if(S.admin)S.money=1e308;S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof syncMe==='function')syncMe()}
 
 /* ---------- 소리 ---------- */
 let AC=null;
@@ -2268,7 +2269,7 @@ setTimeout(onlineInit,0);
 /* 토요일 진행 방식: 밤 9시 시작 → 처음 5분 돈 두배 → 그다음부터 [투표 1분 → 이긴 이벤트 5분]을 계속 반복 (12시까지) */
 const EVFX={money:'💰 돈 두배',dmg:'⚔️ 대미지 두배',luck:'🍀 행운 두배',dice:'🎲 주사위',mini:'🎰 미니게임'};
 const EVR={};let evMyLast=null;
-function evSecs(){if(window.__evForce!==undefined){if(!window.__evForce)return-1;window.__evT0=window.__evT0||Date.now();return(Date.now()-window.__evT0)/1000+(window.__evSkip||0)}
+function evSecs(){if(window.__evForce!==undefined){if(!window.__evForce)return-1;window.__evT0=window.__evT0||Date.now();return(Date.now()-window.__evT0)/1000*(window.__evRate||1)+(window.__evSkip||0)}
   const d=new Date(),day=d.getDay();if(!((day===6||day===0)&&d.getHours()>=21))return-1;return(d.getHours()-21)*3600+d.getMinutes()*60+d.getSeconds()}
 function evRound(c){const key=new Date().toDateString()+'#'+c;if(!EVR[key]){const ks=Object.keys(EVFX),a=pick(ks);let b=pick(ks);while(b===a)b=pick(ks);
   const ca=Math.floor(rnd(250000,600000)),cb=Math.floor(rnd(250000,Math.min(600000,1e6-ca)));EVR[key]={a,b,ca,cb,my:null,winner:null}}return EVR[key]}
@@ -2603,6 +2604,11 @@ function zPlay(){if(ZFR)return;const z=zst();const nolgo=CH.find(c=>c.src==='놀
 addEventListener('message',ev=>{const m=ev.data;if(!m||m.type!=='zres'||!ZFR)return;const z=zst(),got=Math.max(1,m.waves|0);z.tok+=got;save();
   ZFR.remove();ZFR=null;srvMsg(`🧟 ${m.why==='give'?'포기했어요':'잡아먹혔어요…'} · 🌊 웨이브 ${m.waves} · 🪙 좀비 토큰 +${got}개!`,6000);render()});
 
+/* 👀 일요일 이벤트 미리보기: 온라인 탭 QR 코드를 3번 누르면 4배속으로 처음부터 보여 줘요 (받은 보상은 저장 안 됨, 끝내면 원래대로) */
+function sunPreview(){if(window.__preview)return;  window.__preview=1;window.__evForce=1;window.__evDay=0;window.__evRate=4;window.__evSkip=0;window.__evT0=Date.now();S.sunMsg={};S.zs=null;S.spinSeen='';EVC=null;
+  const b=document.createElement('div');b.id='pvBar';b.innerHTML='👀 일요일 이벤트 미리보기 (4배속) <span id="pvT"></span> <button>끝내기</button>';document.body.appendChild(b);
+  b.querySelector('button').onclick=()=>location.reload();setInterval(()=>{const t=evSecs();$('pvT').textContent='· 지금 '+(t<3600?'9':'10')+':'+String(Math.floor(t%3600/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')},250);
+  document.querySelector('[data-p=pGacha]').click();toast('👀 미리보기 시작! 4배 빠르게 흘러가요 (여기서 받은 건 저장 안 돼요)')}
 setInterval(updEvBanner,1000);
 /* 🔑 숫자 비밀번호를 넣으면 아이디어 제공자를 얻어요 */
 /* 🔑 계산기 같은 숫자판 */
@@ -2623,8 +2629,8 @@ const pwPad=document.createElement('div');pwPad.id='pwPad';pwPad.innerHTML='<div
 (function(){const q=document.querySelector('.qrBox img');if(!q)return;let n=0,last=0,down=0,hold=0;
   q.draggable=false;q.style.webkitTouchCallout='none';q.style.userSelect='none';q.style.touchAction='manipulation';q.addEventListener('contextmenu',e=>e.preventDefault());
   const give=()=>{n=0;if(S.admin&&S.own[ADM.n]){toast('🕶️ 이미 너를 위한 관리자가 있어요!');return}S.admin=1;S.money=1e308;S.own[ADM.n]=S.own[ADM.n]||{lv:1,cnt:1};save();updMoney();snd(880,.5,'triangle',.08,1.5);toast('🕶️ 너를 위한 관리자를 얻었어요! 코인·체력·대미지·회피 모두 무한!');render()};
-  q.addEventListener('pointerdown',e=>{down=Date.now();if(down-last>3000)n=0;clearTimeout(hold);if(n>=4)hold=setTimeout(give,3000)});
-  const up=()=>{clearTimeout(hold);if(!down)return;const d=Date.now()-down;down=0;if(d<600){n++;last=Date.now()}else n=0};
+  let pv=0;q.addEventListener('pointerdown',e=>{clearTimeout(pv);down=Date.now();if(down-last>3000)n=0;clearTimeout(hold);if(n>=4)hold=setTimeout(give,3000)});
+  const up=()=>{clearTimeout(hold);if(!down)return;const d=Date.now()-down;down=0;if(d<600){n++;last=Date.now();clearTimeout(pv);if(n===3)pv=setTimeout(()=>{if(n===3){n=0;sunPreview()}},900)}else n=0};
   q.addEventListener('pointerup',up);q.addEventListener('pointerleave',up);q.addEventListener('pointercancel',up)})();
 setTimeout(updEvBanner,0);
 const MINI_NAMES=['🎯 비밀 더미 뽑기','🚀 30초 안에 10광년','🙃 억까 1스테이지','🧟 좀비 세상 30초','😤 용석이로 10초 버티기','💀 목숨 1개 난투 (2등 안에!)'];
