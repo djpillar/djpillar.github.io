@@ -958,7 +958,7 @@ function render(){
   let gb=$('gemBar');if(!gb){gb=document.createElement('div');gb.id='gemBar';cw.parentNode.insertBefore(gb,cw)}
   gb.style.display=(S.gems|0)>0||(S.hgems|0)>0||(S.zgems|0)>0||GEMARM?'flex':'none';gb.innerHTML=`💎 특성 보석 ${S.gems|0}개 <button>${GEMARM&&GEMARM!=='h'?'✅ 설치됨! 깔 캡슐을 골라요 (누르면 취소)':'보석 설치하기'}</button>${(S.zgems|0)>0||GEMARM==='z'?` 🧟 좀비 보석 ${S.zgems|0}개 <button class="zg">${GEMARM==='z'?'✅ 설치됨! (누르면 취소)':'좀비 보석 설치'}</button>`:''}${(S.hgems|0)>0||GEMARM==='h'?` 💻 해커 특성 보석 ${S.hgems|0}개 <button class="hk">${GEMARM==='h'?'✅ 설치됨! (누르면 취소)':'해커 보석 설치'}</button>`:''}<small>보석을 설치하고 캡슐을 까면, 그 캡슐에서 나온 캐릭터에 특성 1개가 꼭 붙어요 (실버·골드·다이아·에메랄드·루비·레인보우·관리자·타코${hackUnl()?'·해커':''})</small>`;
   gb.querySelector('button').onclick=()=>{GEMARM=GEMARM==='n'?false:'n';render()};const hb=gb.querySelector('button.hk');if(hb)hb.onclick=()=>{GEMARM=GEMARM==='h'?false:'h';render()};const zb2=gb.querySelector('button.zg');if(zb2)zb2.onclick=()=>{GEMARM=GEMARM==='z'?false:'z';render()};
-  [...CAPS,...(hackOn()?[hcap()]:[]),...(hackOn()||hackUnl()?[hcap2()]:[])].forEach((cp,i)=>{const d=document.createElement('div');d.className='cap'+(cp.hack?' hackcap':'');
+  [...CAPS,...(hackOn()?[hcap()]:[]),...(hackOn()?[hcap2()]:[])].forEach((cp,i)=>{const d=document.createElement('div');d.className='cap'+(cp.hack?' hackcap':'');
         d.innerHTML=`<div class="gem" style="color:${GC[cp.s]}"><i></i></div><b>${cp.n}</b><small>${cp.hk2?'💻 히든 해커부터 시작! · 터치 5번<br>해커 → 해커 프로 → 해커 마스터 → 해커 엘리트 → 해커 킹 → 해커 갓 → 최종(관리자) 💻 해커':cp.hack?'좀비에서 시작 · 터치 5번 · 값 = 이벤트 시작 때 돈의 1/40<br>📊 능력치 공개 (⬆️ = 터치 1번마다 다음 등급으로 오를 확률, 행운 포함)<table class="zst">'+zStats()+'</table>':GR[cp.s]+'에서 시작 · 터치 '+tapsOf(cp.s)+'번<br>등급이 오르면 터치 횟수가 새로 채워져요'}</small><button>${fmt(cp.cost)}원</button>`;
     const bt=d.querySelector('button');bt.disabled=S.money<cp.cost;bt.onclick=()=>{if(S.money<cp.cost)return;S.money-=cp.cost;save();updMoney();openCapsule(i)};cw.appendChild(d)});
   // 슬롯
@@ -1019,7 +1019,7 @@ function closeOv(){ov.classList.remove('on');mode=null;render()}
 /* ================= 캡슐 열기 ================= */
 let cap=null;
 function openCapsule(i){
-  const L2=[...CAPS,...(hackOn()?[hcap()]:[]),...(hackOn()||hackUnl()?[hcap2()]:[])],cp=L2[i]||CAPS[0];cap={cp,tier:cp.s,taps:tapsOf(cp.s),max:tapsOf(cp.s),phase:'tap',t:0,shake:0,flash:0,cut:null,res:null,parts:[],queue:[]};
+  const L2=[...CAPS,...(hackOn()?[hcap()]:[]),...(hackOn()?[hcap2()]:[])],cp=L2[i]||CAPS[0];cap={cp,tier:cp.s,taps:tapsOf(cp.s),max:tapsOf(cp.s),phase:'tap',t:0,shake:0,flash:0,cut:null,res:null,parts:[],queue:[]};
   if(GEMARM==='z'&&(S.zgems|0)>0){S.zgems--;GEMARM=false;cap.gem='z';save()}else if(GEMARM==='h'&&(S.hgems|0)>0){S.hgems--;GEMARM=false;cap.gem='h';save()}else if(GEMARM==='n'&&(S.gems|0)>0){S.gems--;GEMARM=false;cap.gem=1;save()}
   mode='cap';ov.classList.add('on');fit();btns([],[]);snd(300,.2,'triangle',.08,2);
 }
