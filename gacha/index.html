@@ -71,7 +71,7 @@ h2{font:400 22px 'Black Han Sans',sans-serif;margin:6px 0 12px}
 #zWrap{position:fixed;inset:0;z-index:95;background:#000}#zWrap iframe{width:100%;height:100%;border:0}
 .zcard{background:linear-gradient(135deg,#0b1f0b,#1a0d0d);border:2px solid #84cc16;border-radius:16px;padding:12px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}.zcard .zt b{color:#a3e635;font-size:17px}.zcard small{display:block;color:#bbb}.zcard .zgo{background:#84cc16;color:#0b1f0b;font-weight:900;padding:12px;font-size:17px}.zcard .ztok{font-weight:900;color:#ffd23f}.zshop{display:flex;flex-wrap:wrap;gap:6px}.zshop button{font-size:12px;padding:7px 9px;font-weight:800}.zshop .zt1{background:#2a3a1a;color:#d9f99d}.zshop .zt2{background:#3a2a1a;color:#fde68a}.zshop .zt3{background:#5a1010;color:#fecaca}.zshop button:disabled{opacity:.4}
 #evPage .card{background:#1a1530;border:2px solid #ffd23f;border-radius:16px;padding:16px;text-align:center}#evPage .card b{font-size:20px}#evPage .card .main{font-size:20px;padding:14px 18px}#gemBar button.zg{background:#84cc16}
-#pvBar{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:99;background:#1e1b4b;border:2px solid #a78bfa;color:#fff;font-weight:900;padding:8px 12px;border-radius:999px;display:flex;gap:8px;align-items:center;font-size:14px;box-shadow:0 4px 20px #000a}#pvBar button{background:#a78bfa;color:#1e1b4b;font-weight:900;padding:5px 10px;border-radius:999px}
+#pvBar{position:fixed;right:8px;top:58px;z-index:99;background:#1e1b4b;border:2px solid #a78bfa;color:#fff;font-weight:900;padding:5px 10px;border-radius:12px;display:flex;gap:6px;align-items:center;font-size:12px;box-shadow:0 4px 20px #000a;opacity:.92}#pvBar input{width:90px}#pvBar button{background:#a78bfa;color:#1e1b4b;font-weight:900;padding:5px 10px;border-radius:999px}
 #spinCv{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,177vh);z-index:60;display:none;pointer-events:none}
 #onToast{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:40;background:#ff4a6a;color:#fff;font-weight:900;padding:12px 18px;border-radius:14px;display:none;box-shadow:0 6px 24px #0008}
 #ov{position:fixed;inset:0;z-index:20;background:#000;display:none;touch-action:none}
@@ -609,6 +609,8 @@ const RAW=`배회 좀비|좀비|0|🧟|#6a9a5a|물어뜯기 러시|multi|m
 진짜최종의 기사|오리지널|205|🌈|#ffffff|진짜최종 기사 해방|stop|m
 진짜최종의 군주|오리지널|205|👑|#ffffff|진짜최종 군주 해방|summon|r
 해커|오리지널|206|💻|#00ff41|시스템 장악|execute|r
+해커 봇|오리지널|206|🤖|#00ff41|자동 해킹|multi|r
+해커 바이러스|오리지널|206|🧬|#22c55e|바이러스 퍼뜨리기|nova|r
 좀비|좀비|207|🧟|#7bc96f|감염 물어뜯기|multi|m
 좀비 플러스|좀비|208|🏃|#4ade80|감염 질주|dash|m
 좀비 프로|좀비|209|🔫|#22c55e|감염탄 난사|multi|r
@@ -621,6 +623,8 @@ const CH=RAW.split('\n').map((l,i)=>{const[n,src,g,e,col,ult,ut,role]=l.split('|
 const BY={};CH.forEach(c=>BY[c.n]=c);
 /* 너를 위한 관리자: 뽑기에 안 나오고, 비밀 코드로만 얻을 수 있음. 모든 게 무한 */
 const ADM={n:'너를 위한 관리자',src:'오리지널',g:GR.length,e:'🕶️',col:'#22c55e',ult:'관리자 권한: 모두 삭제',ut:'multi',role:'r',i:CH.length,f:1,adm:1};GR.push('관리자');GC.push('#22c55e');BY[ADM.n]=ADM;
+/* 💻 해커 (이벤트 때 나온 그 해커): 관리자 등급, 최고 캐릭터의 101%, 0·1을 1~10개 던짐(넉백), 회피 50% */
+BY['해커'].g=ADM.g;BY['해커'].hackboss=1;
 /* 아이디어 제공자: 숫자 비밀번호로만 얻음. 정장 입은 원이 + 선글라스. 궁극기 = 내가 가진 제일 좋은 캐릭터 분신 소환 */
 const IDEA={n:'아이디어 제공자',src:'행원',g:ADM.g,e:'💡',col:'#fbbf24',ult:'최고의 캐릭터 소환',ut:'multi',role:'r',i:CH.length+1,f:1,idea:1};BY[IDEA.n]=IDEA;
 /* 임좀비 영역전개 '부 스켈레톤 군단'으로 나오는 친구들 (뽑기에는 안 나옴, 임좀비와 똑같은 능력치) */
@@ -630,6 +634,7 @@ const IMZF=[['부 스켈레톤','💀','#e5e7eb',{}],['백더맨','🕴️','#a8
 function stat(c,lv=1,mul=1){
   if(c.adm)return{hp:1e308,atk:1e308,range:260,spd:150};
   if(c.idea)return{hp:5e22,atk:1e22,range:230,spd:110};
+  if(c.hackboss)return{hp:5e22,atk:1e22,range:230,spd:115};
   let k=Math.pow(1.85,ordOf(c.g))*(1+.15*(lv-1))*c.f*mul;
   if(isHid(c.g)&&mul===1){const hi=HCHAIN.indexOf(c.g);k=1.2e32*Math.pow(1.4,hi)*(1+.15*(lv-1))*c.f/(c.role==='m'?150:100)} // 히든(언더테일·심판자 이상)은 체력 1구(1e32) 넘음, 위 등급일수록 더 셈
   if(c.n==='무감정 신지')return{hp:1,atk:4.44e70,range:230,spd:110};
@@ -810,7 +815,7 @@ function body(c2,c,t,bob){
 const SPIMG={};let spLoaded=0;const SPN=Object.keys(SPRD).length;
 for(const n in SPRD){const im=new Image();im.onload=()=>{if(++spLoaded===SPN)render()};im.src=SPRD[n];SPIMG[n]=im}
 const SPH={오리지널:90,행원:88,용석:62,상자:86,아레나:58,오르비:72,놀고:74,좀비:52};
-const EMO={'움직이는 마네킹':'🧍','폭주 열차':'🚇','부 스켈레톤':'💀','백더맨':'🕴️','최래곤':'🐲','임거미':'🕷️','강리퍼':'💣','강더':'🌩️','임든':'🔊','강골렘':'🗿'};
+const EMO={'움직이는 마네킹':'🧍','폭주 열차':'🚇','해커 봇':'🤖','해커 바이러스':'🧬','부 스켈레톤':'💀','백더맨':'🕴️','최래곤':'🐲','임거미':'🕷️','강리퍼':'💣','강더':'🌩️','임든':'🔊','강골렘':'🗿'};
 function look(c2,c,t,bob){const im=SPIMG[c.n];
   if(im&&im.complete&&im.naturalWidth){let h=SPH[c.src]||80,w=h*im.naturalWidth/im.naturalHeight;if(w>h*1.7){w=h*1.7;h=w*im.naturalHeight/im.naturalWidth}c2.drawImage(im,-w/2,30-h+bob*.5,w,h);return}
   if(EMO[c.n]){c2.font='64px sans-serif';c2.textAlign='center';c2.textBaseline='alphabetic';c2.fillText(EMO[c.n],0,28+bob*.3);return}
@@ -834,7 +839,7 @@ function mini(c,size=64,dark=false){const cv=document.createElement('canvas');cv
   if(dark){c2.filter='brightness(0)';}drawChar(c2,c,size,size*1.18,size/36);return cv}
 
 /* ---------- 캡슐 ---------- */
-const TAPS=[3,5,5,6,6,7,7,8,8,9,9,10,10,10,11,11,11,12,12,12,13,13,10,10,10,13,13,14,14,14,15,15,15,16,16,16,17,17,17,18,18,18,19,19,20,20,20,20,20,20,21,21,21,21,21,22,22,22,22,22,23,23,23,23,23,24,24,24,24,24,25,25,25,25,25,26,26,26,26,26,27,27,27,27,27,28,28,28,28,28,29,29,29,29,29,10,10,10,10,10,10,10,10,10,10,10];TAPS.push(30,30,30,30,30,31,31,31,31,31,32,32,32,32,32,33,33,33,33,33,34,34,34,34,34,35,35,35,35,35,36,36,36,36,36,37,37,37,37,37,38,38,38,38,38,39,39,39,39,39,40,40,40,40,40,41,41,41,41,41,42,42,42,42,42,43,43,43,43,43,44,44,44,44,44,45,45,45,45,45,46,46,46,46,46,47,47,47,47,47,48,48,48,48,48,49,49,49,49,49);TAPS.push(10,5,5,5,5,5,5);
+const TAPS=[3,5,5,6,6,7,7,8,8,9,9,10,10,10,11,11,11,12,12,12,13,13,10,10,10,13,13,14,14,14,15,15,15,16,16,16,17,17,17,18,18,18,19,19,20,20,20,20,20,20,21,21,21,21,21,22,22,22,22,22,23,23,23,23,23,24,24,24,24,24,25,25,25,25,25,26,26,26,26,26,27,27,27,27,27,28,28,28,28,28,29,29,29,29,29,10,10,10,10,10,10,10,10,10,10,10];TAPS.push(30,30,30,30,30,31,31,31,31,31,32,32,32,32,32,33,33,33,33,33,34,34,34,34,34,35,35,35,35,35,36,36,36,36,36,37,37,37,37,37,38,38,38,38,38,39,39,39,39,39,40,40,40,40,40,41,41,41,41,41,42,42,42,42,42,43,43,43,43,43,44,44,44,44,44,45,45,45,45,45,46,46,46,46,46,47,47,47,47,47,48,48,48,48,48,49,49,49,49,49);TAPS.push(10,5,5,5,5,5,5);TAPS[ADM.g]=5;
 const CAPS=[
  {n:'기본 캡슐',cost:100,s:0,p:.16,d:.55},
  {n:'고급 캡슐',cost:1e3,s:0,p:.22,d:.6},
@@ -946,8 +951,8 @@ function render(){
   let gb=$('gemBar');if(!gb){gb=document.createElement('div');gb.id='gemBar';cw.parentNode.insertBefore(gb,cw)}
   gb.style.display=(S.gems|0)>0||(S.hgems|0)>0||(S.zgems|0)>0||GEMARM?'flex':'none';gb.innerHTML=`💎 특성 보석 ${S.gems|0}개 <button>${GEMARM&&GEMARM!=='h'?'✅ 설치됨! 깔 캡슐을 골라요 (누르면 취소)':'보석 설치하기'}</button>${(S.zgems|0)>0||GEMARM==='z'?` 🧟 좀비 보석 ${S.zgems|0}개 <button class="zg">${GEMARM==='z'?'✅ 설치됨! (누르면 취소)':'좀비 보석 설치'}</button>`:''}${(S.hgems|0)>0||GEMARM==='h'?` 💻 해커 특성 보석 ${S.hgems|0}개 <button class="hk">${GEMARM==='h'?'✅ 설치됨! (누르면 취소)':'해커 보석 설치'}</button>`:''}<small>보석을 설치하고 캡슐을 까면, 그 캡슐에서 나온 캐릭터에 특성 1개가 꼭 붙어요 (실버·골드·다이아·에메랄드·루비·레인보우·관리자·타코${hackUnl()?'·해커':''})</small>`;
   gb.querySelector('button').onclick=()=>{GEMARM=GEMARM==='n'?false:'n';render()};const hb=gb.querySelector('button.hk');if(hb)hb.onclick=()=>{GEMARM=GEMARM==='h'?false:'h';render()};const zb2=gb.querySelector('button.zg');if(zb2)zb2.onclick=()=>{GEMARM=GEMARM==='z'?false:'z';render()};
-  (hackOn()?[...CAPS,hcap()]:CAPS).forEach((cp,i)=>{const d=document.createElement('div');d.className='cap'+(cp.hack?' hackcap':'');
-        d.innerHTML=`<div class="gem" style="color:${GC[cp.s]}"><i></i></div><b>${cp.n}</b><small>${cp.hack?'좀비에서 시작 · 터치 5번 · 값 = 이벤트 시작 때 돈의 1/40<br>📊 능력치 공개 (⬆️ = 터치 1번마다 다음 등급으로 오를 확률, 행운 포함)<table class="zst">'+zStats()+'</table>':GR[cp.s]+'에서 시작 · 터치 '+tapsOf(cp.s)+'번<br>등급이 오르면 터치 횟수가 새로 채워져요'}</small><button>${fmt(cp.cost)}원</button>`;
+  [...CAPS,...(hackOn()?[hcap()]:[]),...(hackOn()||hackUnl()?[hcap2()]:[])].forEach((cp,i)=>{const d=document.createElement('div');d.className='cap'+(cp.hack?' hackcap':'');
+        d.innerHTML=`<div class="gem" style="color:${GC[cp.s]}"><i></i></div><b>${cp.n}</b><small>${cp.hk2?'💻 히든 해커 등급부터 시작! · 터치 5번 · 최종 등급(관리자)에는 그 해커가 나와요':cp.hack?'좀비에서 시작 · 터치 5번 · 값 = 이벤트 시작 때 돈의 1/40<br>📊 능력치 공개 (⬆️ = 터치 1번마다 다음 등급으로 오를 확률, 행운 포함)<table class="zst">'+zStats()+'</table>':GR[cp.s]+'에서 시작 · 터치 '+tapsOf(cp.s)+'번<br>등급이 오르면 터치 횟수가 새로 채워져요'}</small><button>${fmt(cp.cost)}원</button>`;
     const bt=d.querySelector('button');bt.disabled=S.money<cp.cost;bt.onclick=()=>{if(S.money<cp.cost)return;S.money-=cp.cost;save();updMoney();openCapsule(i)};cw.appendChild(d)});
   // 슬롯
   const sl=$('slots');sl.innerHTML='';
@@ -959,7 +964,7 @@ function render(){
   const dx=$('dex');if($('pChar')&&$('pChar').classList.contains('on')){dx.innerHTML='';
   const total=CH.length,have=CH.filter(c=>S.own[c.n]).length;
   dx.insertAdjacentHTML('beforeend',`<p class="hint">모은 캐릭터 ${have} / ${total}</p>`);
-  const SPC=[...(S.admin&&S.own[ADM.n]?[ADM]:[]),...(S.own[IDEA.n]?[IDEA]:[])];
+  const SPC=[...(S.admin&&S.own[ADM.n]?[ADM]:[]),...(S.own[IDEA.n]?[IDEA]:[]),...(S.own['해커']?[BY['해커']]:[])];
   for(const g of [...(SPC.length?[ADM.g]:[]),...ORD,...HCHAIN,207,208,209,210,211,212,HACK]){
     const list=g===ADM.g?SPC:CH.filter(c=>c.g===g),hidden=(isHid(g)||g>=206)&&!list.some(c=>S.own[c.n]);
     dx.insertAdjacentHTML('beforeend',`<div class="grade" style="color:${hidden?'#666':GC[g]}">${hidden?'??? (히든 등급)':GR[g]+(isHid(g)?' (히든)':'')}<span>${list.filter(c=>S.own[c.n]).length}/${list.length}</span></div>`);
@@ -967,7 +972,7 @@ function render(){
     const gr=document.createElement('div');gr.className='grid';
     list.forEach(c=>{const o=S.own[c.n],d=document.createElement('div');d.className='ch'+(o?'':' lock');d.style.borderColor=o?GC[g]:'';
       d.appendChild(miniImg(c,32,!o));
-      if(o){const st=stat(c,o.lv);d.insertAdjacentHTML('beforeend',`<span class="lv">Lv.${o.lv}</span><b>${c.n}</b><small>${SRC[c.src]}</small><br><small>${c.n==='임좀비'?'❤️최고의 120% ⚔️최고의 139%':`❤️${fmt(st.hp)} ⚔️${fmt(st.atk)}`}</small><br><small style="color:${GC[g]}">💥${c.ult}</small><br><small style="color:#ff8af0">🌀${DOM[c.n]?.n||''}</small>${o.tr?`<br><small style="color:${TRS[o.tr.k].col}">${trTxt(o.tr)}</small>`:''}`);
+      if(o){const st=stat(c,o.lv);d.insertAdjacentHTML('beforeend',`<span class="lv">Lv.${o.lv}</span><b>${c.n}</b><small>${SRC[c.src]}</small><br><small>${c.hackboss?'❤️최고의 101% ⚔️최고의 101% · 회피 50%':c.n==='임좀비'?'❤️최고의 120% ⚔️최고의 139%':`❤️${fmt(st.hp)} ⚔️${fmt(st.atk)}`}</small><br><small style="color:${GC[g]}">💥${c.ult}</small><br><small style="color:#ff8af0">🌀${DOM[c.n]?.n||''}</small>${o.tr?`<br><small style="color:${TRS[o.tr.k].col}">${trTxt(o.tr)}</small>`:''}`);
         d.onclick=()=>{S.eq[selSlot]=c.n;selSlot=(selSlot+1)%3;save();render()}}
       else d.insertAdjacentHTML('beforeend','<b>???</b><small>아직 없음</small>');
       gr.appendChild(d)});
@@ -1007,7 +1012,7 @@ function closeOv(){ov.classList.remove('on');mode=null;render()}
 /* ================= 캡슐 열기 ================= */
 let cap=null;
 function openCapsule(i){
-  const cp=i>=CAPS.length?hcap():CAPS[i];cap={cp,tier:cp.s,taps:tapsOf(cp.s),max:tapsOf(cp.s),phase:'tap',t:0,shake:0,flash:0,cut:null,res:null,parts:[],queue:[]};
+  const L2=[...CAPS,...(hackOn()?[hcap()]:[]),...(hackOn()||hackUnl()?[hcap2()]:[])],cp=L2[i]||CAPS[0];cap={cp,tier:cp.s,taps:tapsOf(cp.s),max:tapsOf(cp.s),phase:'tap',t:0,shake:0,flash:0,cut:null,res:null,parts:[],queue:[]};
   if(GEMARM==='z'&&(S.zgems|0)>0){S.zgems--;GEMARM=false;cap.gem='z';save()}else if(GEMARM==='h'&&(S.hgems|0)>0){S.hgems--;GEMARM=false;cap.gem='h';save()}else if(GEMARM==='n'&&(S.gems|0)>0){S.gems--;GEMARM=false;cap.gem=1;save()}
   mode='cap';ov.classList.add('on');fit();btns([],[]);snd(300,.2,'triangle',.08,2);
 }
@@ -1020,7 +1025,9 @@ function capTap(){
   for(let k=0;k<14;k++){const a=rnd(0,PI2),v=rnd(80,260);c.parts.push({x:W/2,y:H/2-20,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.6,col:GC[c.tier]})}
   const p=Math.min(.95,.72*c.cp.p*Math.pow(c.cp.d,ordOf(c.tier)-ordOf(c.cp.s))*luckMul());
   const L=Math.min(300,luckMul());
-  if(c.cp.hack){ // 💻 해커 캡슐: 좀비 → 좀비 플러스 → 좀비 프로 → 좀비 맥스 → 좀비 킹 → 해커
+  if(c.cp.hk2){ // 💻 새 해커 캡슐: 해커 → 최종(관리자 등급) 해커
+    if(c.tier===HACK&&Math.random()<Math.min(.5,.03*L)){c.queue.push(ADM.g);c.tier=ADM.g;c.taps=c.max=tapsOf(c.tier)}
+  }else if(c.cp.hack){ // 🧟 좀비 캡슐: 좀비 → 좀비 플러스 → 좀비 프로 → 좀비 맥스 → 좀비 킹 → 해커
     const zi=ZCH.indexOf(c.tier),nx=ZCH[zi+1];if(nx!==undefined&&Math.random()<Math.min(.9,ZP[zi]*L)){c.queue.push(nx);c.tier=nx;c.taps=c.max=tapsOf(c.tier)}
   }else if(c.tier!==HACK&&!isHid(c.tier)&&c.tier>=12&&c.tier<=TOPG&&(hackOn()?Math.random()<Math.min(.2,.0005*L):hackUnl()&&Math.random()<Math.min(.1,.0002*L))){ // 💻 해커 히든 등급
     c.queue.push(HACK);c.tier=HACK;c.taps=c.max=tapsOf(c.tier);
@@ -1097,7 +1104,7 @@ function drawCap(dt){
     bigText(GR[r.ch.g],W/2,86,26,GC[r.ch.g]);
     bigText(r.ch.n,W/2,330,40,'#fff');
     txt(SRC[r.ch.src],W/2,368,15,'#bbb');
-    const st=stat(r.ch,r.lv);txt(`❤️ ${fmt(st.hp)}   ⚔️ ${fmt(st.atk)}   ${r.ch.role==='m'?'근접':'원거리'}`,W/2,398,17,'#fff');
+    const st=stat(r.ch,r.lv),bp=r.ch.hackboss?'101%':r.ch.n==='임좀비'?'':null;txt(r.ch.hackboss?'❤️ 최고의 101%   ⚔️ 최고의 101%   원거리 · 0·1 던지기 · 회피 50%':r.ch.n==='임좀비'?'❤️ 최고의 120%   ⚔️ 최고의 139%   원거리 · 넉백':r.ch.idea?'❤️ 최고의 99%   ⚔️ 최고의 99%   분신 소환':`❤️ ${fmt(st.hp)}   ⚔️ ${fmt(st.atk)}   ${r.ch.role==='m'?'근접':'원거리'}`,W/2,398,17,'#fff');
     txt('💥 궁극기: '+r.ch.ult+'   🌀 영역전개: '+(DOM[r.ch.n]?.n||''),W/2,428,16,GC[r.ch.g]);
     bigText(r.isNew?'NEW!':'중복! 레벨업 Lv.'+r.lv,W/2,462,22,r.isNew?'#ffd23f':'#7dffb0');
     if(r.tr)bigText(`✨ ${trTxt(r.tr.t)} 특성!${r.tr.kept?' (더 좋은 특성이 있어서 그대로)':''}`,W/2,500,22,TRS[r.tr.t.k].col);
@@ -1371,10 +1378,12 @@ function drawUcut(b){const c=b.ucut;if(!c)return;const t=c.t;
   for(let k=0;k<26;k++){const x=(k*97+t*30*(k%3+1))%(W+200)-100,y=H*.3+(k*53)%(H*.6);const gr=ctx.createRadialGradient(x,y,0,x,y,140);gr.addColorStop(0,GC[g]+'55');gr.addColorStop(1,'#0000');ctx.fillStyle=gr;ctx.fillRect(x-140,y-140,280,280)}
   for(let k=0;k<8+i*3;k++){ctx.globalAlpha=Math.min(1,t);txt('🧟',(k*131+40)%W,H-40-(k%3)*30+Math.sin(t*4+k)*6,34+i*4,'#fff',400)}ctx.globalAlpha=1;
   fadeLine(['감염이 시작됐다…','더 빨라졌다…','총까지 들었다…','더 커졌다…','왕이 깨어났다…'][i],t,.1,1.6,60,26,'#b6ff9e');slam(nm,t,1.6,GC[g],nm.length>3?90:120,'#000')}});
+CUT_LEN[212]=3.4;CUTS[212]=t=>{CUTS[211](t*.9);if(t>2)slam('임좀비',t,2,'#84cc16',110,'#000')};
 CUT_LEN[206]=4.4;CUTS[206]=t=>{ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.font='900 16px monospace';ctx.textAlign='left';
   for(let c=0;c<48;c++){const x=c*20,sp=120+(c*37)%160;for(let r=0;r<12;r++){const y=((t*sp+c*53+r*22)%(H+60))-30;ctx.fillStyle=r===11?'#cfffd8':'#00ff41';ctx.globalAlpha=r/12;ctx.fillText((c*r+Math.floor(t*8))%2?'1':'0',x,y)}}ctx.globalAlpha=1;
   if(t>1&&t<2.4){for(let k=0;k<10;k++){ctx.fillStyle=['#ff004d','#00ff41'][k%2];ctx.globalAlpha=.5;ctx.fillRect(rnd(0,W),rnd(0,H),rnd(80,400),rnd(4,20))}ctx.globalAlpha=1}
   fadeLine('— 접근 권한 없음 —',t,.2,2.6,40,18,'#ff4d6d');fadeLine('시스템이 장악당했다…',t,.4,2.6,H-56,28,'#00ff41');slam('해커',t,2.6,'#00ff41',120,'#000')};
+CUT_LEN[ADM.g]=4.6;CUTS[ADM.g]=t=>{CUTS[206](Math.min(t,2.5));if(t>2.5){ctx.fillStyle='#000';ctx.globalAlpha=Math.min(.8,t-2.5);ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;const im=SPIMG['해커'];if(im&&im.complete){const h=220,w=h*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,W/2-w/2,H/2-h/2-20,w,h)}slam('관리자 등급 · 해커',t,2.9,'#00ff41',64,'#000')}};
 CUT_LEN[105]=5;CUTS[105]=t=>{ // 무감정: 모든 색이 빠져나감
   const k=Math.min(1,t/2.5);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   for(let i=0;i<60;i++){ctx.fillStyle=`hsl(${i*6},${Math.round(90*(1-k))}%,${50+20*k}%)`;ctx.globalAlpha=1-k*.7;ctx.beginPath();ctx.arc((i*157)%W,(i*83)%H,20+i%5*6,0,PI2);ctx.fill()}ctx.globalAlpha=1;
@@ -1838,6 +1847,8 @@ const DOMRAW=`배회 좀비|좀비 떼의 거리|clone|5
 진짜최종의 기사|진짜최종의 영역|heal|12.4
 진짜최종의 군주|진짜최종의 결계|slow|12.4
 해커|해킹된 세계|chaos|12
+해커 봇|자동화 공장|surehit|12
+해커 바이러스|감염된 서버|field|12
 좀비|감염 구역|slow|12
 좀비 플러스|감염 질주로|buff|12
 좀비 프로|감염 사격장|surehit|12
@@ -1852,16 +1863,17 @@ const DDESC={imz:'부 스켈레톤·백더맨·최래곤·임거미·강리퍼·
 const AY0=58,AY1=408;
 let B=null;
 function mkUnit(c,side,x,y,lv,mul,slot){const st=stat(c,lv,mul),nol=c.src==='놀고'&&c.n!=='폭주 열차';
-  return{c,side,x,y,hp:c.n==='무감정 신지'?1:c.adm?1e308:c.idea?5e22:st.hp*10,max:c.n==='무감정 신지'?1:c.adm?1e308:c.idea?5e22:st.hp*10,atk:st.atk,pref:nol?170:c.role==='m'?46:190,spd:st.spd,cd:rnd(.3,.9),gauge:rnd(0,20),dg:rnd(0,12),frozen:0,face:side==='A'?1:-1,life:-1,hitT:0,kx:0,ky:0,inv:0,stun:0,lunge:0,dash:0,slot,ghost:[],combo:0}}
+  return{c,side,x,y,hp:c.n==='무감정 신지'?1:c.adm?1e308:c.idea||c.hackboss?5e22:st.hp*10,max:c.n==='무감정 신지'?1:c.adm?1e308:c.idea||c.hackboss?5e22:st.hp*10,atk:st.atk,pref:nol?170:c.role==='m'?46:190,spd:st.spd,cd:rnd(.3,.9),gauge:rnd(0,20),dg:rnd(0,12),frozen:0,face:side==='A'?1:-1,life:-1,hitT:0,kx:0,ky:0,inv:0,stun:0,lunge:0,dash:0,slot,ghost:[],combo:0}}
 function startBattle(k,pvp){
   if(pvp)pvp.team=(pvp.team||[]).filter(t=>t&&BY[t.n]);
   const ai=pvp?{name:pvp.nick,team:pvp.team.map(t=>BY[t.n]),lv:pvp.team.map(t=>t.lv),mul:1,g:Math.max(...pvp.team.map(t=>BY[t.n].g)),o:pvp.o}:newAI(k);
   const U=[];S.eq.forEach((n,i)=>{if(n&&BY[n])U.push(mkUnit(BY[n],'A',140,120+i*120,S.own[n]?.lv||1,1,i))});
   if(!pvp&&zBonusOn())setTimeout(()=>{if(B&&!B.end&&!B.mini&&!B.pvp){B.intro=0;for(const v of B.U)if(v.side==='B')v.hp=0;say('⏩ 전투 스킵!',W/2,AY0+60,'#ffd23f',1)}},50); // 관리자 보너스: 전투 스킵
+  U.forEach(u=>{if(!u.c.hackboss)return;const m=myBest(true);u.hp=u.max=Math.max(u.hp,m.bh*1.01);u.atk=Math.max(u.atk,m.ba*1.01)});
   U.forEach(u=>{if(u.c.n!=='임좀비')return;const m=myBest(true);u.hp=u.max=Math.max(u.hp,m.bh*1.2);u.atk=Math.max(u.atk,m.ba*1.39)}); // 임좀비: 최고 캐릭터(무감정 신지·관리자 제외) 체력 120%, 대미지 139%
   U.forEach(u=>{if(!u.c.idea)return;const m=myBest();u.hp=u.max=Math.max(u.hp,m.bh*.99);u.atk=Math.max(u.atk,m.ba*.99)}); // 아이디어 제공자: 최고 캐릭터 체력·대미지의 99% // 아이디어 제공자 버프: 내 최고 캐릭터 체력의 90%
   U.forEach(u=>{if(u.c.adm)return;const t=S.own[u.c.n]?.tr;if(t){if(t.k==='taco'){u.hp*=t.m;u.max*=t.m}else u.atk*=t.m}});
-  ai.team.forEach((c,i)=>{const e=mkUnit(c,'B',820,120+i*120,pvp?ai.lv[i]:1,pvp?1:ai.mul*(k===1?.5:1),i);e.face=-1;e.cd+=.6;if(pvp){const t=pvp.team[i]||{};if(t.tr&&!c.adm&&!c.idea){if(t.tr.k==='taco'){e.hp*=t.tr.m;e.max*=t.tr.m}else e.atk*=t.tr.m}if(c.idea&&pvp.ih>0){e.hp=e.max=Math.max(e.hp,pvp.ih)}if(c.idea&&pvp.ia>0)e.atk=Math.max(e.atk,pvp.ia);if(c.n==='임좀비'&&pvp.zh>0){e.hp=e.max=Math.max(e.hp,pvp.zh);e.atk=Math.max(e.atk,pvp.za||0)}}U.push(e)});
+  ai.team.forEach((c,i)=>{const e=mkUnit(c,'B',820,120+i*120,pvp?ai.lv[i]:1,pvp?1:ai.mul*(k===1?.5:1),i);e.face=-1;e.cd+=.6;if(pvp){const t=pvp.team[i]||{};if(t.tr&&!c.adm&&!c.idea){if(t.tr.k==='taco'){e.hp*=t.tr.m;e.max*=t.tr.m}else e.atk*=t.tr.m}if(c.idea&&pvp.ih>0){e.hp=e.max=Math.max(e.hp,pvp.ih)}if(c.idea&&pvp.ia>0)e.atk=Math.max(e.atk,pvp.ia);if(c.hackboss&&pvp.xh>0){e.hp=e.max=Math.max(e.hp,pvp.xh);e.atk=Math.max(e.atk,pvp.xa||0)}if(c.n==='임좀비'&&pvp.zh>0){e.hp=e.max=Math.max(e.hp,pvp.zh);e.atk=Math.max(e.atk,pvp.za||0)}}U.push(e)});
   B={k,pvp,ai,intro:AUTO&&!pvp?.8:1.8,U,P:[],FX:[],TX:[],t:0,slow:0,cut:null,dcut:null,dom:null,end:null,speed:SPEED,gem2:!pvp&&evFx('gem2')&&k===(S.best|0),ah:!pvp&&admHamOn()?{t:-2,hit:Math.random()<.67}:null,gemSt:!pvp&&evFx('gem')&&k===gemStageK(),shake:0,cards:[]};
   mode='bat';ov.classList.add('on');fit();batBtns();
 }
@@ -1886,6 +1898,7 @@ function hit(s,v,d,col='#fff',kb=1,basic=false){
   if(!v||v.hp<=0)return;
   if(v.c.adm){if(Math.random()<.3)say('무한 회피',v.x,v.y-56,'#4ade80');v.ghost.push({x:v.x,y:v.y,l:.25});return}
   if(!s.c.adm){
+if(v.c.hackboss&&Math.random()<.5){if(Math.random()<.4)say('회피!',v.x,v.y-56,'#00ff41');v.ghost.push({x:v.x,y:v.y,l:.25});return}
 if(v.c.n==='무감정 신지'&&Math.random()>1e-15){if(Math.random()<.3)say('…',v.x,v.y-56,'#e5e7eb');v.ghost.push({x:v.x,y:v.y,l:.25});return}
   if(v.inv>0||domOn('dodge',v.side)){if(Math.random()<.5)say(domOn('dodge',v.side)?'계산 완료 · 회피':'회피!',v.x,v.y-56,'#9ee8ff');v.ghost.push({x:v.x,y:v.y,l:.3});return}
   if(basic&&v.frozen<=0&&v.stun<=0&&Math.random()<.09){v.dash=.18;const dy=(v.y<(AY0+AY1)/2?1:-1)*460;v.ky=dy;v.ghost.push({x:v.x,y:v.y,l:.35});say('회피!',v.x,v.y-56,'#9ee8ff');return}
@@ -1906,11 +1919,11 @@ if(v.c.n==='무감정 신지'&&Math.random()>1e-15){if(Math.random()<.3)say('…
 function fx(o){B.FX.push(Object.assign({l:.5,L:.5},o))}
 const later=(ms,f)=>{const b0=B;setTimeout(()=>{if(B===b0&&!B.end)f()},ms/B.speed)};
 /* 아이디어 제공자 궁극기: 내가 가진 제일 좋은 캐릭터 분신 소환 (소환한 사람이 죽으면 분신도 사라짐, 여러 명 가능) */
-function myBest(ex){let best=null,bv=-1,bh=0,ba=0;for(const c of CH){const o=S.own[c.n];if(!o||c.adm||c.idea||c.n==='임좀비'||(ex&&c.n==='무감정 신지'))continue;const st=stat(c,o.lv),v=st.atk*st.hp;if(v>bv){bv=v;best=c}
+function myBest(ex){let best=null,bv=-1,bh=0,ba=0;for(const c of CH){const o=S.own[c.n];if(!o||c.adm||c.idea||c.hackboss||c.n==='임좀비'||(ex&&c.n==='무감정 신지'))continue;const st=stat(c,o.lv),v=st.atk*st.hp;if(v>bv){bv=v;best=c}
   let h=c.n==='무감정 신지'?1:st.hp*10;if(o.tr&&o.tr.k==='taco')h*=o.tr.m;if(h>bh)bh=h;let a=st.atk;if(o.tr&&o.tr.k!=='taco')a*=o.tr.m;if(a>ba)ba=a}return{best,lv:best?S.own[best.n].lv:1,bh,ba}}
 function ideaUlt(u){let best=null,bv=-1;
   const pool=u.side==='A'?CH.filter(c=>S.own[c.n]):B.U.filter(v=>v.side===u.side&&!v.minion&&v!==u).map(v=>v.c);
-  for(const c of pool){if(c.adm||c.idea||c.imzf)continue;const st=stat(c,u.side==='A'?S.own[c.n].lv:1),v=st.atk*st.hp;if(v>bv){bv=v;best=c}}
+  for(const c of pool){if(c.adm||c.idea||c.imzf||c.hackboss)continue;const st=stat(c,u.side==='A'?S.own[c.n].lv:1),v=st.atk*st.hp;if(v>bv){bv=v;best=c}}
   let blv=u.side==='A'&&best?S.own[best.n].lv:1;if(u.side!=='A'&&B.pvp&&B.pvp.ib&&BY[B.pvp.ib.n]){best=BY[B.pvp.ib.n];blv=B.pvp.ib.lv||1}
   if(!best){say('소환할 캐릭터가 없어요',u.x,u.y-90,'#fbbf24');return}
   if(B.U.filter(m=>m.owner===u&&m.hp>0).length>=20){say('분신이 꽉 찼어요 (20명)',u.x,u.y-90,'#fbbf24');return}
@@ -2003,6 +2016,7 @@ function stepBat(dt){
         hit(u,t,dm,'#fff',u.combo===2?2.2:.5,true);fx({k:'slash',x:t.x,y:t.y-10,a:rnd(0,PI2),col:u.c.col,l:.18,L:.18});
         if(u.combo===2){fx({k:'pow',x:(u.x+t.x)/2,y:t.y-20,col:u.c.col,l:.25,L:.25});snd(160,.06,'square',.03)}
       }else if(u.c.src==='놀고'&&u.c.n!=='폭주 열차'&&d<300){u.cd=1.3;nolgoAtk(u,t)}
+      else if(u.c.hackboss&&d<=u.pref+80){u.cd=1.05;const n=1+Math.floor(Math.random()*10);for(let k=0;k<n;k++)b.P.push({x:u.x+u.face*14+rnd(-10,10),y:u.y-14+rnd(-24,24),t,s:u,col:'#00ff41',sp:560+rnd(0,160),kind:'bin',ch:Math.random()<.5?'0':'1',kb:2})}
       else if(u.c.wave&&d<=u.pref+80){u.cd=1.3;fx({k:'ring',x:u.x,y:u.y,r:280,col:'#0ea5e9',l:.5,L:.5});for(const v of b.U)if(v.side!==u.side&&v.hp>0&&Math.hypot(v.x-u.x,v.y-u.y)<280)hit(u,v,u.atk*.8,'#7dd3fc',1.2)}
       else if(u.c.role==='r'&&d<=u.pref+50){u.cd=1.05;b.P.push({x:u.x+u.face*14,y:u.y-14,t,s:u,col:u.c.col,sp:620,kind:isHid(u.c.g)?pick(['상자','오르비','좀비','아레나']):u.c.src})}
     }
@@ -2012,7 +2026,7 @@ function stepBat(dt){
   for(const p of b.P){
     if(p.kind==='drop'){p.l-=dt;if(p.l<=0){p.dead=1;for(const v of b.U)if(v.side!==p.s.side&&v.hp>0&&Math.hypot(v.x-p.x,v.y-p.y)<55){hit(p.s,v,p.s.atk*1.3,'#ffd23f',1.5,true);if(p.o==='바나나'&&v.hp>0){v.stun=.8;say('미끄덩!',v.x,v.y-70,'#ffe94a')}}fx({k:'dust',x:p.x,y:p.y,l:.35,L:.35})}continue}
     if(p.kind==='car'||p.kind==='train'){p.x+=p.vx*dt;for(const v of b.U)if(v.side!==p.s.side&&v.hp>0&&!p.hitSet.has(v)&&Math.abs(v.y-p.y)<34&&Math.abs(v.x-p.x)<(p.kind==='train'?70:40)){p.hitSet.add(v);hit(p.s,v,p.s.atk*(p.kind==='train'?2:1.4),'#ff8a5a',3,true)}if(p.x<-200||p.x>W+200)p.dead=1;continue}
-    const dx=p.t.x-p.x,dy=p.t.y-14-p.y,d=Math.hypot(dx,dy);if(d<p.sp*dt||p.t.hp<=0){if(p.t.hp>0)hit(p.s,p.t,p.s.atk,'#fff',.6,true);p.dead=1}else{p.x+=dx/d*p.sp*dt;p.y+=dy/d*p.sp*dt}}
+    const dx=p.t.x-p.x,dy=p.t.y-14-p.y,d=Math.hypot(dx,dy);if(d<p.sp*dt||p.t.hp<=0){if(p.t.hp>0)hit(p.s,p.t,p.kind==='bin'?p.s.atk*.5:p.s.atk,p.kind==='bin'?'#00ff41':'#fff',p.kb||.6,true);p.dead=1}else{p.x+=dx/d*p.sp*dt;p.y+=dy/d*p.sp*dt}}
   b.P=b.P.filter(p=>!p.dead);
   for(const f of b.FX){f.l-=dt;if(f.k==='p'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=600*dt}}b.FX=b.FX.filter(f=>f.l>0);if(b.FX.length>350)b.FX.splice(0,b.FX.length-350);
   for(const t of b.TX){t.l-=dt;t.y-=40*dt}b.TX=b.TX.filter(t=>t.l>0);if(b.TX.length>60)b.TX.splice(0,b.TX.length-60);
@@ -2102,6 +2116,7 @@ function drawBat(dt){
   for(const p of b.P){
     if(p.kind==='drop'){const k=1-p.l/p.L,yy=p.y-320*(1-k*k);ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(p.x,p.y+20,36*k+6,9*k+2,0,0,PI2);ctx.fill();drawObj(p.o,p.x,yy+20,b.t,p.sign);continue}
     if(p.kind==='car'||p.kind==='train'){drawVehicle(p);continue}
+    if(p.kind==='bin'){ctx.fillStyle='#00ff41';ctx.shadowColor='#00ff41';ctx.shadowBlur=10;ctx.font='900 22px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.ch,p.x,p.y);ctx.shadowBlur=0;continue}
     ctx.fillStyle=p.col;ctx.shadowColor=p.col;ctx.shadowBlur=12;
     if(p.kind==='상자'){ctx.strokeStyle=p.col;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-(p.t.x>p.x?18:-18),p.y);ctx.stroke()}
     else if(p.kind==='오르비'){ctx.beginPath();ctx.arc(p.x,p.y,8,0,PI2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,3,0,PI2);ctx.fill()}
@@ -2200,7 +2215,7 @@ function cleanO(o){const d=newAI(1).o;if(!o||typeof o!=='object')return d;const 
 function cleanP(v){if(!v||typeof v!=='object')return null;const num=(x,m)=>Number.isFinite(+x)?Math.max(0,Math.min(m,+x)):0;
   const team=Array.isArray(v.team)?v.team.slice(0,3).filter(t=>t&&BY[t.n]).map(t=>({n:t.n,lv:Math.floor(num(t.lv,9999))||1})):[];
   return{nick:String(v.nick||'???').slice(0,12),best:Math.floor(num(v.best,1e6)),have:Math.floor(num(v.have,999)),pvpW:Math.floor(num(v.pvpW,1e7)),pvpL:Math.floor(num(v.pvpL,1e7)),team,o:cleanO(v.o),t:num(v.t,1e15)}}
-function myDoc(){return{nick:String(S.nick).slice(0,12),best:S.best|0,have:Object.keys(S.own).length,pvpW:S.pvpW|0,pvpL:S.pvpL|0,team:S.eq.filter(n=>n&&BY[n]).map(n=>({n,lv:S.own[n]?.lv||1,tr:S.own[n]?.tr||null})),ih:(()=>{const m=myBest();return Math.max(5e22,m.bh*.99)})(),zh:(()=>{const m=myBest(true);return m.bh*1.2})(),za:(()=>{const m=myBest(true);return m.ba*1.39})(),ia:(()=>{const m=myBest();return Math.max(1e22,m.ba*.99)})(),ib:(()=>{const m=myBest();return m.best?{n:m.best.n,lv:m.lv}:null})(),o:S.outfit,t:Date.now()}}
+function myDoc(){return{nick:String(S.nick).slice(0,12),best:S.best|0,have:Object.keys(S.own).length,pvpW:S.pvpW|0,pvpL:S.pvpL|0,team:S.eq.filter(n=>n&&BY[n]).map(n=>({n,lv:S.own[n]?.lv||1,tr:S.own[n]?.tr||null})),ih:(()=>{const m=myBest();return Math.max(5e22,m.bh*.99)})(),zh:(()=>{const m=myBest(true);return m.bh*1.2})(),xh:(()=>{const m=myBest(true);return m.bh*1.01})(),xa:(()=>{const m=myBest(true);return m.ba*1.01})(),za:(()=>{const m=myBest(true);return m.ba*1.39})(),ia:(()=>{const m=myBest();return Math.max(1e22,m.ba*.99)})(),ib:(()=>{const m=myBest();return m.best?{n:m.best.n,lv:m.lv}:null})(),o:S.outfit,t:Date.now()}}
 let syncTimer=0,lastSync=0;
 function syncMe(now){if(!ON||!ON.db||!ON.id)return;if(syncTimer&&!now)return;clearTimeout(syncTimer);const wait=now?0:lastSync?Math.max(0,20000-(Date.now()-lastSync)):700;syncTimer=setTimeout(()=>{syncTimer=0;lastSync=Date.now();ON.db.doc('data/users/'+ON.id+'/save').set({json:JSON.stringify(S),t:S.savedAt||Date.now()}).then(()=>{ON.cloud=true;const el=$('onCloud');if(el)el.textContent='☁️ 내 기록이 Claude 계정에 백업됐어요'}).catch(()=>{});ON.db.doc('players/'+ON.id).set(myDoc()).then(()=>{if(ON.status.startsWith('⚠'))ON.status='🟢 온라인 연결됨';renderOnline()}).catch(()=>{ON.status='⚠ 내 기록을 저장하지 못했어요 (게임 주인이 공유할 때 "참여 가능" 이상 권한을 줘야 해요)';renderOnline()})},wait)}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&syncTimer)syncMe(true)});
@@ -2337,7 +2352,7 @@ const SMSG=[[8,'안녕하세요!!!'],[10.5,'이제 어드민 어뷰즈에요!!']
   [420,'이제 돌림판도 돌렸으니<br>이 기세를 몰아서 뽑자구요!!'],[720,'다시갑시다!'],[731,'서버메시....ㅣ..','','glitch'],
   [735,'이 게임은 재미없는 것 같진 않지만 접수하겠다','','hack'],[738,'해커 이벤트 시작!!','','hack'],[1330,'해커 특성 보석 1개 정도는 주마.','hgem','hack'],
   [1347,'오래걸렸죠. 하..하...'],[1500,'못했던걸 마저합시다!'],[1647,'돌림판 한 번 더 갑니다!!'],[1767,'🎉 이벤트 탭이 열렸어요!<br>돌림판을 돌려서 미니게임을 해요!'],
-  [1947,'마지막으로 깬 스테이지에 특성 보석이 엄청 많이 떴어요!!'],[2105,'좀비 세상에서 살아남아라!','zgem','hack'],[2127,'🍀 행운 2배 · ⚡ 전투 20배속을 30분 동안 드려요']];
+  [1947,'마지막으로 깬 스테이지에 특성 보석이 엄청 많이 떴어요!!'],[2105,'좀비 세상에서 살아남아라!','zgem','hack']];
 function sunState(t){const o={sun2:1,t};let R=null;if(t>=SUN.spin)R=sunRoll(0);
   const m={money:1,luck:1,speed:1,dmg:1};let phase,left=0,cut=null;
   if(t<SUN.open){phase='open';cut='open'}
@@ -2352,7 +2367,7 @@ function sunState(t){const o={sun2:1,t};let R=null;if(t>=SUN.spin)R=sunRoll(0);
   else if(t<SUN.spin2End){phase='spin2';R=sunRoll(1);if(t>=SUN.spin2+5){if(R.kind==='money3')m.money=3;if(R.kind==='luck')m.luck=Math.max(1,R.mult)}left=SUN.spin2End-t}
   else if(t<SUN.mini){phase='minigame';left=SUN.mini-t}
   else if(t<SUN.gem2){phase='gem2';if(t>=SUN.zraid&&t<SUN.zraidEnd)cut='zraid';left=SUN.gem2-t}
-  else{phase='zombie';if(t<SUN.bonusEnd){m.luck=2;m.speed=20;left=SUN.bonusEnd-t}}
+  else{phase='zombie'}
   const sp=phase==='spin'?t-SUN.spin:phase==='spin2'?t-SUN.spin2:-1;
   return{...o,phase,fx:phase==='minigame'?['mini2']:phase==='gem2'?['gem2']:[],mul:m,R,cut,left,spinAge:sp,spinKey:phase==='spin2'?'#s2b':'#s2',zOn:t>=SUN.zraidEnd}}
 const hackOn=()=>{const e=evState();return!!e&&e.sun2&&e.phase==='hack'};
@@ -2360,9 +2375,10 @@ function hkStart(){const k=dayKey();if(!S.hk||S.hk.d!==k){S.hk={d:k,start:S.mone
 const ZCH=[207,208,209,210,211,212],ZP=[.25,.15,.08,.04,.015]; // 좀비 히든: 좀비 → … → 임좀비 (해커는 따로)
 /* 💻 해커 히든: 일요일 해커 이벤트가 끝난 뒤(12/20 밤 9:22:15)부터 계속, 보통 캡슐에서 갈 수 있음 */
 const HACK_UNL=Date.UTC(2026,11,20,12,22,15);const hackUnl=()=>window.__hackUnl!==undefined?!!window.__hackUnl:Date.now()>=HACK_UNL;
-function hcap(){const p=Math.max(100,Math.floor(hkStart()/40));return{n:'💻 해커 캡슐',cost:p,s:207,p:.22,d:.7,hack:1}}
+function hcap(){const p=Math.max(100,Math.floor(hkStart()/40));return{n:'🧟 좀비 캡슐',cost:p,s:207,p:.22,d:.7,hack:1}}
+function hcap2(){return{n:'💻 해커 캡슐',cost:Math.max(1000,Math.floor(S.money/40)),s:HACK,p:.2,d:.7,hk2:1}} // 히든 해커부터 시작
 function zStats(){const L=luckMul();return ZCH.map((g,i)=>{const c=CH.find(c=>c.g===g),st=stat(c,1);return`<tr><td style="color:${GC[g]}">${GR[g]}</td><td>${g===212?'❤️최고의 120%':'❤️'+fmt(st.hp*10)}</td><td>${g===212?'⚔️최고의 139%':'⚔️'+fmt(st.atk)}</td><td>${i?'⬆️'+(Math.min(90,ZP[i-1]*L*100)).toFixed(1)+'%':'시작'}</td></tr>`}).join('')}
-function evSpeed(){const e=evState();if(!e)return 1;if(e.mul)return e.mul.speed;return e.fx&&e.fx.includes('fin')?20:1}
+function evSpeed(){if(zAfterOn())return 20;const e=evState();if(!e)return 1;if(e.mul)return e.mul.speed;return e.fx&&e.fx.includes('fin')?20:1}
 function dmgMul(){const e=evState();let m=(e&&e.fx&&e.fx.includes('dmg')?2:1)*(zBonusOn()?10:1);if(e&&e.mul)m*=e.mul.dmg;if(B&&B.slam)m*=4.444;return m}
 function sun2Tick(e){if(!e||!e.sun2)return;const k=dayKey();S.sunMsg=S.sunMsg||{};const M=S.sunMsg[k]=S.sunMsg[k]||{};let ch=false;
   for(const[tt,txt,gift,kind]of SMSG){if(e.t<tt||M[tt])continue;M[tt]=1;ch=true;
@@ -2437,7 +2453,7 @@ function drawAdmHam(dt){const a=B.ah;if(!a||a.done)return;a.t+=dt;const t=a.t;ct
   if(a.hit&&t>=2.1&&t<2.5){ctx.fillStyle='#fff';ctx.globalAlpha=.8-(t-2.1)*2;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
   if(t>4)a.done=1;ctx.restore()}
 
-function luckMul(){const z=zBonusOn()?20:1,e=evState();if(!e)return z;if(e.mul)return e.mul.luck*z;return(e.fx.includes('luck')?2:1)*z}
+function luckMul(){const z=(zBonusOn()?20:1)*(zAfterOn()?2:1),e=evState();if(!e)return z;if(e.mul)return e.mul.luck*z;return(e.fx.includes('luck')?2:1)*z}
 function moneyMul(){const e=evState();if(!e)return 1;if(e.mul)return e.mul.money;return e.fx.includes('money')?2:1}
 const sunOn=()=>false;
 /* 돌림판 화면 (모든 사람 똑같은 결과) */
@@ -2553,6 +2569,7 @@ const ZGAME="<!DOCTYPE html>\n<html lang=\"ko\">\n<head>\n<meta charset=\"utf-8\
 function zst(){const k=dayKey();if(!S.zs||S.zs.d!==k)S.zs={d:k,tok:S.zs&&S.zs.tok||0,spd:0,atk:0,light:0,dmg3:0,sealed:0,thank:0,M:{}};return S.zs}
 function zRaidOn(){const e=evState();return!!e&&e.sun2&&e.zOn}
 function zRaidT0(){const d=new Date();d.setHours(21,0,0,0);return d.getTime()+SUN.zraidEnd*1000}
+function zAfterOn(){const z=S.zs;if(!z||!z.thank)return false;const n=Date.now();return n>=z.thank+42000&&n<z.thank+42000+1800000}
 function zBonusOn(){const z=S.zs;if(!z||!z.thank)return false;const n=Date.now();return n>=z.thank+12000&&n<z.thank+42000}
 function zTick(){
   const e=evState(),te=$('tabEvent');if(te){const on=!!e&&e.sun2;te.style.display=on?'':'none';if(!on&&$('pEvent').classList.contains('on'))document.querySelector('[data-p=pGacha]').click()}
@@ -2560,10 +2577,11 @@ function zTick(){
   const z=S.zs;if(!z||!z.thank)return;const n=Date.now(),M=z.M||(z.M={});
   if(!M.w&&n>=z.thank+2000&&n<z.thank+12000){M.w=1;save();srvMsg('⚠️ 10초 뒤에 엄청 뿌려요!!<br>🎟️ 100스테이지 티켓 2개 · 🍀 행운 20배 · ⚔️ 대미지 10배 · ⏩ 전투 스킵 (30초)',9000)}
   if(!M.g&&n>=z.thank+12000&&n<z.thank+42000){M.g=1;S.t100=(S.t100|0)+2;save();srvMsg('🎁 지금부터 30초!! 🎟️ 100스테이지 티켓 2개 지급!',6000);render()}
-  if(!M.e&&n>=z.thank+42000){M.e=1;save();srvMsg('관리자: 다음 주말에 또 만나요!')}
+  if(!M.e&&n>=z.thank+42000){M.e=1;save();srvMsg('관리자: 봉인 보너스로 🍀 행운 2배 · ⚡ 전투 20배속을 30분 동안 드려요!')}
   zBan()}
 function zBan(){const z=S.zs;if(!z||!z.thank)return;const n=Date.now();
   if(zBonusOn()){$('evText').textContent=`🎁 관리자의 선물! 🍀 행운 20배 · ⚔️ 대미지 10배 · ⏩ 전투 스킵 (${Math.ceil((z.thank+42000-n)/1000)}초 남음)`}
+  else if(zAfterOn()){$('evText').textContent=`🔒 봉인 보너스! 🍀 행운 2배 · ⚡ 전투 20배속 (${mmss(Math.ceil((z.thank+42000+1800000-n)/1000))} 남음)`}
   else if(n>=z.thank&&n<z.thank+12000){$('evText').textContent=`⚠️ 관리자가 곧 엄청 뿌려요! (${Math.ceil((z.thank+12000-n)/1000)}초 뒤)`}
 }
 /* 이벤트 탭 (일요일 이벤트 때만): 돌림판으로 미니게임 */
@@ -2606,9 +2624,10 @@ addEventListener('message',ev=>{const m=ev.data;if(!m||m.type!=='zres'||!ZFR)ret
 
 /* 👀 일요일 이벤트 미리보기: 온라인 탭 QR 코드를 3번 누르면 4배속으로 처음부터 보여 줘요 (받은 보상은 저장 안 됨, 끝내면 원래대로) */
 function sunPreview(){if(window.__preview)return;  window.__preview=1;window.__evForce=1;window.__evDay=0;window.__evRate=4;window.__evSkip=0;window.__evT0=Date.now();S.sunMsg={};S.zs=null;S.spinSeen='';EVC=null;
-  const b=document.createElement('div');b.id='pvBar';b.innerHTML='👀 일요일 이벤트 미리보기 (4배속) <span id="pvT"></span> <button>끝내기</button>';document.body.appendChild(b);
-  b.querySelector('button').onclick=()=>location.reload();setInterval(()=>{const t=evSecs();$('pvT').textContent='· 지금 '+(t<3600?'9':'10')+':'+String(Math.floor(t%3600/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')},250);
-  document.querySelector('[data-p=pGacha]').click();toast('👀 미리보기 시작! 4배 빠르게 흘러가요 (여기서 받은 건 저장 안 돼요)')}
+  const b=document.createElement('div');b.id='pvBar';b.innerHTML='👀 미리보기 <span id="pvT"></span> <input id="pvR" type="range" min="1" max="20" step="1" value="4"><b id="pvRv">4배속</b> <button>끝내기</button>';document.body.appendChild(b);
+  b.querySelector('button').onclick=()=>location.reload();
+  $('pvR').oninput=()=>{const r=+$('pvR').value,now=evSecs();window.__evSkip=now;window.__evT0=Date.now();window.__evRate=r;$('pvRv').textContent=r+'배속'};setInterval(()=>{const t=evSecs();$('pvT').textContent='· 지금 '+(t<3600?'9':'10')+':'+String(Math.floor(t%3600/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')},250);
+  document.querySelector('[data-p=pGacha]').click();toast('👀 미리보기 시작! 오른쪽 위에서 1~20배속을 골라요 (여기서 받은 건 저장 안 돼요)')}
 setInterval(updEvBanner,1000);
 /* 🔑 숫자 비밀번호를 넣으면 아이디어 제공자를 얻어요 */
 /* 🔑 계산기 같은 숫자판 */
