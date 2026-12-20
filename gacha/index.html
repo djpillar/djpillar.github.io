@@ -141,7 +141,7 @@ const HID=22,TOPG=205;
 const HCHAIN=[22,23,95,96,97,98,99,100,101,102,103,104,24,105];
 const isHid=g=>HCHAIN.includes(g);
 const ORD=[...Array(22).keys(),...Array.from({length:70},(_,i)=>25+i),...Array.from({length:100},(_,i)=>106+i)];
-const ordOf=g=>isHid(g)?38+HCHAIN.indexOf(g):g===206?150:g>=207&&g<=212?[120,128,136,142,146,148][g-207]:g<22?g:g<=94?g-3:g-14; // 히든은 38부터 순서대로 (체력은 10조 제한)
+const ordOf=g=>isHid(g)?38+HCHAIN.indexOf(g):g===206?150:g>=207&&g<=212?[120,128,136,142,146,148][g-207]:g>=213&&g<=217?[152,154,156,158,160][g-213]:g<22?g:g<=94?g-3:g-14; // 히든은 38부터 순서대로 (체력은 10조 제한)
 const nextT=t=>t===21?25:t===94?106:t+1;
 const GC=['#b8c0c8','#3b9cff','#b05cff','#ffc83d','#ff4040','#8f7bff','#00e5c8','#a66bff','#4dc3ff','#ff2bd6','#e8e8e8','#00ff66','#ffe680','#ffffff','#ffd700','#ff9de2','#ff2a2a','#7df9ff','#4ade80','#c084fc','#f59e0b','#fef3c7','#9ca3af','#facc15','#38bdf8','#e879f9','#22d3ee','#f472b6','#818cf8','#6366f1','#2dd4bf','#fcd34d','#a78bfa','#fb7185','#34d399','#94a3b8','#fdba74','#cbd5e1','#fde047','#f0abfc','#7dd3fc','#fca5a5','#fef9c3','#ef4444','#ffffff','#f37171','#f0d34b','#86f04b','#71f3ae','#4bc1f0','#5d4bf0','#ea71f3','#f04b74','#f0aa4b','#bff371','#4bf06f','#4be9f0','#7183f3','#bc4bf0','#f04b9c','#f39c71','#d7f04b','#50f04b','#71f3d8','#4b8af0','#944bf0','#f371d1','#f0594b','#f0e04b','#94f371','#4bf0a6','#4bb3f0','#8a71f3','#f04bed','#f04b66','#f3c771','#a1f04b','#4bf07d','#71e3f3','#4b54f0','#ca4bf0','#f371a6','#f08f4b','#c9f04b','#71f379','#4bf0dc','#4b7cf0','#b571f3','#f04bb7','#f0674b','#f3f271','#6af04b','#4bf0b4','#71b8f3','#794bf0','#94a3b8','#a5f3fc','#f9a8d4','#dc2626','#22c55e','#d6d3d1','#fb923c','#9ca3af','#38bdf8','#c084fc','#e5e7eb'];
 /* 등급 100개 추가 (106~205) */
@@ -151,6 +151,8 @@ GR.push('해커');GC.push('#00ff41');
 /* 좀비 등급 207~211: 해커 캡슐에서 좀비 → 좀비 플러스 → 좀비 프로 → 좀비 맥스 → 좀비 킹 → 해커 */
 GR.push('좀비','좀비 플러스','좀비 프로','좀비 맥스','좀비 킹');GC.push('#7bc96f','#4ade80','#22c55e','#16a34a','#a3e635');
 GR.push('임좀비');GC.push('#84cc16');
+/* 해커 등급 213~217: 해커 캡슐에서 해커 → 해커 프로 → 해커 마스터 → 해커 엘리트 → 해커 킹 → 해커 갓 → 최종(관리자) 해커 */
+GR.push('해커 프로','해커 마스터','해커 엘리트','해커 킹','해커 갓');GC.push('#4ade80','#22d3ee','#a78bfa','#facc15','#f43f5e');
 const SRC={좀비:'좀비 서바이벌',상자:'외계인 상자 훔치기',행원:'행원이 최강팀',용석:'외계 아레나 용석이',아레나:'외계 아레나',오르비:'오르비노바',놀고:'놀고 싶은데 놀지 못해요',버그:'???',오리지널:'최강 뽑기 배틀 오리지널'};
 
 /* 이름|게임|등급|이모지|색|궁극기|궁극기 종류|근접m/원거리r */
@@ -611,6 +613,11 @@ const RAW=`배회 좀비|좀비|0|🧟|#6a9a5a|물어뜯기 러시|multi|m
 해커|오리지널|206|💻|#00ff41|시스템 장악|execute|r
 해커 봇|오리지널|206|🤖|#00ff41|자동 해킹|multi|r
 해커 바이러스|오리지널|206|🧬|#22c55e|바이러스 퍼뜨리기|nova|r
+해커 프로그래머|오리지널|213|⌨️|#4ade80|코드 폭탄|multi|r
+해커 마스터|오리지널|214|🖥️|#22d3ee|방화벽 붕괴|beam|r
+해커 엘리트|오리지널|215|🛰️|#a78bfa|위성 해킹|meteor|r
+해커 킹|오리지널|216|👾|#facc15|서버 장악|summon|r
+해커 갓|오리지널|217|🌐|#f43f5e|인터넷 삭제|execute|r
 좀비|좀비|207|🧟|#7bc96f|감염 물어뜯기|multi|m
 좀비 플러스|좀비|208|🏃|#4ade80|감염 질주|dash|m
 좀비 프로|좀비|209|🔫|#22c55e|감염탄 난사|multi|r
@@ -815,7 +822,7 @@ function body(c2,c,t,bob){
 const SPIMG={};let spLoaded=0;const SPN=Object.keys(SPRD).length;
 for(const n in SPRD){const im=new Image();im.onload=()=>{if(++spLoaded===SPN)render()};im.src=SPRD[n];SPIMG[n]=im}
 const SPH={오리지널:90,행원:88,용석:62,상자:86,아레나:58,오르비:72,놀고:74,좀비:52};
-const EMO={'움직이는 마네킹':'🧍','폭주 열차':'🚇','해커 봇':'🤖','해커 바이러스':'🧬','부 스켈레톤':'💀','백더맨':'🕴️','최래곤':'🐲','임거미':'🕷️','강리퍼':'💣','강더':'🌩️','임든':'🔊','강골렘':'🗿'};
+const EMO={'움직이는 마네킹':'🧍','폭주 열차':'🚇','해커 봇':'🤖','해커 바이러스':'🧬','해커 프로그래머':'⌨️','해커 마스터':'🖥️','해커 엘리트':'🛰️','해커 킹':'👾','해커 갓':'🌐','부 스켈레톤':'💀','백더맨':'🕴️','최래곤':'🐲','임거미':'🕷️','강리퍼':'💣','강더':'🌩️','임든':'🔊','강골렘':'🗿'};
 function look(c2,c,t,bob){const im=SPIMG[c.n];
   if(im&&im.complete&&im.naturalWidth){let h=SPH[c.src]||80,w=h*im.naturalWidth/im.naturalHeight;if(w>h*1.7){w=h*1.7;h=w*im.naturalHeight/im.naturalWidth}c2.drawImage(im,-w/2,30-h+bob*.5,w,h);return}
   if(EMO[c.n]){c2.font='64px sans-serif';c2.textAlign='center';c2.textBaseline='alphabetic';c2.fillText(EMO[c.n],0,28+bob*.3);return}
@@ -839,7 +846,7 @@ function mini(c,size=64,dark=false){const cv=document.createElement('canvas');cv
   if(dark){c2.filter='brightness(0)';}drawChar(c2,c,size,size*1.18,size/36);return cv}
 
 /* ---------- 캡슐 ---------- */
-const TAPS=[3,5,5,6,6,7,7,8,8,9,9,10,10,10,11,11,11,12,12,12,13,13,10,10,10,13,13,14,14,14,15,15,15,16,16,16,17,17,17,18,18,18,19,19,20,20,20,20,20,20,21,21,21,21,21,22,22,22,22,22,23,23,23,23,23,24,24,24,24,24,25,25,25,25,25,26,26,26,26,26,27,27,27,27,27,28,28,28,28,28,29,29,29,29,29,10,10,10,10,10,10,10,10,10,10,10];TAPS.push(30,30,30,30,30,31,31,31,31,31,32,32,32,32,32,33,33,33,33,33,34,34,34,34,34,35,35,35,35,35,36,36,36,36,36,37,37,37,37,37,38,38,38,38,38,39,39,39,39,39,40,40,40,40,40,41,41,41,41,41,42,42,42,42,42,43,43,43,43,43,44,44,44,44,44,45,45,45,45,45,46,46,46,46,46,47,47,47,47,47,48,48,48,48,48,49,49,49,49,49);TAPS.push(10,5,5,5,5,5,5);TAPS[ADM.g]=5;
+const TAPS=[3,5,5,6,6,7,7,8,8,9,9,10,10,10,11,11,11,12,12,12,13,13,10,10,10,13,13,14,14,14,15,15,15,16,16,16,17,17,17,18,18,18,19,19,20,20,20,20,20,20,21,21,21,21,21,22,22,22,22,22,23,23,23,23,23,24,24,24,24,24,25,25,25,25,25,26,26,26,26,26,27,27,27,27,27,28,28,28,28,28,29,29,29,29,29,10,10,10,10,10,10,10,10,10,10,10];TAPS.push(30,30,30,30,30,31,31,31,31,31,32,32,32,32,32,33,33,33,33,33,34,34,34,34,34,35,35,35,35,35,36,36,36,36,36,37,37,37,37,37,38,38,38,38,38,39,39,39,39,39,40,40,40,40,40,41,41,41,41,41,42,42,42,42,42,43,43,43,43,43,44,44,44,44,44,45,45,45,45,45,46,46,46,46,46,47,47,47,47,47,48,48,48,48,48,49,49,49,49,49);TAPS.push(10,5,5,5,5,5,5,5,5,5,5,5);TAPS[ADM.g]=5;
 const CAPS=[
  {n:'기본 캡슐',cost:100,s:0,p:.16,d:.55},
  {n:'고급 캡슐',cost:1e3,s:0,p:.22,d:.6},
@@ -952,7 +959,7 @@ function render(){
   gb.style.display=(S.gems|0)>0||(S.hgems|0)>0||(S.zgems|0)>0||GEMARM?'flex':'none';gb.innerHTML=`💎 특성 보석 ${S.gems|0}개 <button>${GEMARM&&GEMARM!=='h'?'✅ 설치됨! 깔 캡슐을 골라요 (누르면 취소)':'보석 설치하기'}</button>${(S.zgems|0)>0||GEMARM==='z'?` 🧟 좀비 보석 ${S.zgems|0}개 <button class="zg">${GEMARM==='z'?'✅ 설치됨! (누르면 취소)':'좀비 보석 설치'}</button>`:''}${(S.hgems|0)>0||GEMARM==='h'?` 💻 해커 특성 보석 ${S.hgems|0}개 <button class="hk">${GEMARM==='h'?'✅ 설치됨! (누르면 취소)':'해커 보석 설치'}</button>`:''}<small>보석을 설치하고 캡슐을 까면, 그 캡슐에서 나온 캐릭터에 특성 1개가 꼭 붙어요 (실버·골드·다이아·에메랄드·루비·레인보우·관리자·타코${hackUnl()?'·해커':''})</small>`;
   gb.querySelector('button').onclick=()=>{GEMARM=GEMARM==='n'?false:'n';render()};const hb=gb.querySelector('button.hk');if(hb)hb.onclick=()=>{GEMARM=GEMARM==='h'?false:'h';render()};const zb2=gb.querySelector('button.zg');if(zb2)zb2.onclick=()=>{GEMARM=GEMARM==='z'?false:'z';render()};
   [...CAPS,...(hackOn()?[hcap()]:[]),...(hackOn()||hackUnl()?[hcap2()]:[])].forEach((cp,i)=>{const d=document.createElement('div');d.className='cap'+(cp.hack?' hackcap':'');
-        d.innerHTML=`<div class="gem" style="color:${GC[cp.s]}"><i></i></div><b>${cp.n}</b><small>${cp.hk2?'💻 히든 해커 등급부터 시작! · 터치 5번 · 최종 등급(관리자)에는 그 해커가 나와요':cp.hack?'좀비에서 시작 · 터치 5번 · 값 = 이벤트 시작 때 돈의 1/40<br>📊 능력치 공개 (⬆️ = 터치 1번마다 다음 등급으로 오를 확률, 행운 포함)<table class="zst">'+zStats()+'</table>':GR[cp.s]+'에서 시작 · 터치 '+tapsOf(cp.s)+'번<br>등급이 오르면 터치 횟수가 새로 채워져요'}</small><button>${fmt(cp.cost)}원</button>`;
+        d.innerHTML=`<div class="gem" style="color:${GC[cp.s]}"><i></i></div><b>${cp.n}</b><small>${cp.hk2?'💻 히든 해커부터 시작! · 터치 5번<br>해커 → 해커 프로 → 해커 마스터 → 해커 엘리트 → 해커 킹 → 해커 갓 → 최종(관리자) 💻 해커':cp.hack?'좀비에서 시작 · 터치 5번 · 값 = 이벤트 시작 때 돈의 1/40<br>📊 능력치 공개 (⬆️ = 터치 1번마다 다음 등급으로 오를 확률, 행운 포함)<table class="zst">'+zStats()+'</table>':GR[cp.s]+'에서 시작 · 터치 '+tapsOf(cp.s)+'번<br>등급이 오르면 터치 횟수가 새로 채워져요'}</small><button>${fmt(cp.cost)}원</button>`;
     const bt=d.querySelector('button');bt.disabled=S.money<cp.cost;bt.onclick=()=>{if(S.money<cp.cost)return;S.money-=cp.cost;save();updMoney();openCapsule(i)};cw.appendChild(d)});
   // 슬롯
   const sl=$('slots');sl.innerHTML='';
@@ -965,7 +972,7 @@ function render(){
   const total=CH.length,have=CH.filter(c=>S.own[c.n]).length;
   dx.insertAdjacentHTML('beforeend',`<p class="hint">모은 캐릭터 ${have} / ${total}</p>`);
   const SPC=[...(S.admin&&S.own[ADM.n]?[ADM]:[]),...(S.own[IDEA.n]?[IDEA]:[]),...(S.own['해커']?[BY['해커']]:[])];
-  for(const g of [...(SPC.length?[ADM.g]:[]),...ORD,...HCHAIN,207,208,209,210,211,212,HACK]){
+  for(const g of [...(SPC.length?[ADM.g]:[]),...ORD,...HCHAIN,207,208,209,210,211,212,HACK,213,214,215,216,217]){
     const list=g===ADM.g?SPC:CH.filter(c=>c.g===g),hidden=(isHid(g)||g>=206)&&!list.some(c=>S.own[c.n]);
     dx.insertAdjacentHTML('beforeend',`<div class="grade" style="color:${hidden?'#666':GC[g]}">${hidden?'??? (히든 등급)':GR[g]+(isHid(g)?' (히든)':'')}<span>${list.filter(c=>S.own[c.n]).length}/${list.length}</span></div>`);
     const haveG=list.filter(c=>S.own[c.n]).length;if(!haveG){dx.insertAdjacentHTML('beforeend',`<p class="hint" style="margin:2px 0 10px">🔒 아직 없음 (${list.length}명)</p>`);continue}
@@ -1026,7 +1033,7 @@ function capTap(){
   const p=Math.min(.95,.72*c.cp.p*Math.pow(c.cp.d,ordOf(c.tier)-ordOf(c.cp.s))*luckMul());
   const L=Math.min(300,luckMul());
   if(c.cp.hk2){ // 💻 새 해커 캡슐: 해커 → 최종(관리자 등급) 해커
-    if(c.tier===HACK&&Math.random()<Math.min(.5,.03*L)){c.queue.push(ADM.g);c.tier=ADM.g;c.taps=c.max=tapsOf(c.tier)}
+    const HK=[HACK,213,214,215,216,217,ADM.g],HP=[.08,.06,.04,.03,.02,.004],hi=HK.indexOf(c.tier);if(hi>=0&&hi<HP.length&&Math.random()<Math.min(.6,HP[hi]*L)){const nx=HK[hi+1];c.queue.push(nx);c.tier=nx;c.taps=c.max=tapsOf(c.tier)}
   }else if(c.cp.hack){ // 🧟 좀비 캡슐: 좀비 → 좀비 플러스 → 좀비 프로 → 좀비 맥스 → 좀비 킹 → 해커
     const zi=ZCH.indexOf(c.tier),nx=ZCH[zi+1];if(nx!==undefined&&Math.random()<Math.min(.9,ZP[zi]*L)){c.queue.push(nx);c.tier=nx;c.taps=c.max=tapsOf(c.tier)}
   }else if(c.tier!==HACK&&!isHid(c.tier)&&c.tier>=12&&c.tier<=TOPG&&(hackOn()?Math.random()<Math.min(.2,.0005*L):hackUnl()&&Math.random()<Math.min(.1,.0002*L))){ // 💻 해커 히든 등급
@@ -1379,6 +1386,7 @@ function drawUcut(b){const c=b.ucut;if(!c)return;const t=c.t;
   for(let k=0;k<8+i*3;k++){ctx.globalAlpha=Math.min(1,t);txt('🧟',(k*131+40)%W,H-40-(k%3)*30+Math.sin(t*4+k)*6,34+i*4,'#fff',400)}ctx.globalAlpha=1;
   fadeLine(['감염이 시작됐다…','더 빨라졌다…','총까지 들었다…','더 커졌다…','왕이 깨어났다…'][i],t,.1,1.6,60,26,'#b6ff9e');slam(nm,t,1.6,GC[g],nm.length>3?90:120,'#000')}});
 CUT_LEN[212]=3.4;CUTS[212]=t=>{CUTS[211](t*.9);if(t>2)slam('임좀비',t,2,'#84cc16',110,'#000')};
+['해커 프로','해커 마스터','해커 엘리트','해커 킹','해커 갓'].forEach((nm,i)=>{const g=213+i;CUT_LEN[g]=3.6;CUTS[g]=t=>{CUTS[206](Math.min(t,2.2));if(t>2.2){ctx.fillStyle='#000';ctx.globalAlpha=Math.min(.7,(t-2.2)*2);ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;slam(nm,t,2.3,GC[g],nm.length>4?84:100,'#000')}}});
 CUT_LEN[206]=4.4;CUTS[206]=t=>{ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.font='900 16px monospace';ctx.textAlign='left';
   for(let c=0;c<48;c++){const x=c*20,sp=120+(c*37)%160;for(let r=0;r<12;r++){const y=((t*sp+c*53+r*22)%(H+60))-30;ctx.fillStyle=r===11?'#cfffd8':'#00ff41';ctx.globalAlpha=r/12;ctx.fillText((c*r+Math.floor(t*8))%2?'1':'0',x,y)}}ctx.globalAlpha=1;
   if(t>1&&t<2.4){for(let k=0;k<10;k++){ctx.fillStyle=['#ff004d','#00ff41'][k%2];ctx.globalAlpha=.5;ctx.fillRect(rnd(0,W),rnd(0,H),rnd(80,400),rnd(4,20))}ctx.globalAlpha=1}
@@ -1849,6 +1857,11 @@ const DOMRAW=`배회 좀비|좀비 떼의 거리|clone|5
 해커|해킹된 세계|chaos|12
 해커 봇|자동화 공장|surehit|12
 해커 바이러스|감염된 서버|field|12
+해커 프로그래머|코드의 방|surehit|12
+해커 마스터|방화벽 감옥|slow|12
+해커 엘리트|위성 궤도|gravity|12
+해커 킹|서버 왕국|clone|12
+해커 갓|인터넷 바다|chaos|12
 좀비|감염 구역|slow|12
 좀비 플러스|감염 질주로|buff|12
 좀비 프로|감염 사격장|surehit|12
