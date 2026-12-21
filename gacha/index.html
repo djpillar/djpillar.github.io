@@ -70,7 +70,7 @@ h2{font:400 22px 'Black Han Sans',sans-serif;margin:6px 0 12px}
 #pwPad{position:fixed;inset:0;background:#000a;z-index:90;display:none;align-items:center;justify-content:center}#pwPad .pp{background:#1a1a2e;border:2px solid #3a3a60;border-radius:20px;padding:16px;width:min(86vw,300px);box-shadow:0 10px 40px #000}#pwPad .pt{text-align:center;font-weight:900;margin-bottom:10px}#pwPad .pd{background:#0b0b16;border-radius:12px;padding:14px;text-align:right;font-size:26px;font-weight:900;letter-spacing:4px;min-height:34px;margin-bottom:12px;color:#7dffb0}#pwPad .pd.empty{font-size:15px;letter-spacing:0;color:#666}#pwPad .pd.bad{color:#ff5a6a;font-size:18px;letter-spacing:0}#pwPad .pk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#pwPad .pk button{background:#2a2a48;color:#fff;font-size:22px;font-weight:900;padding:14px 0;border-radius:12px}#pwPad .pk button:active{background:#3d3d6a}#pwPad .pk .wide{grid-column:span 1;font-size:16px}#pwPad .pk .go{grid-column:span 2;background:#ffd23f;color:#201000}
 #zWrap{position:fixed;inset:0;z-index:95;background:#000}#zWrap iframe{width:100%;height:100%;border:0}
 .zcard{background:linear-gradient(135deg,#0b1f0b,#1a0d0d);border:2px solid #84cc16;border-radius:16px;padding:12px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}.zcard .zt b{color:#a3e635;font-size:17px}.zcard small{display:block;color:#bbb}.zcard .zgo{background:#84cc16;color:#0b1f0b;font-weight:900;padding:12px;font-size:17px}.zcard .ztok{font-weight:900;color:#ffd23f}.zshop{display:flex;flex-wrap:wrap;gap:6px}.zshop button{font-size:12px;padding:7px 9px;font-weight:800}.zshop .zt1{background:#2a3a1a;color:#d9f99d}.zshop .zt2{background:#3a2a1a;color:#fde68a}.zshop .zt3{background:#5a1010;color:#fecaca}.zshop button:disabled{opacity:.4}
-#evPage .card{background:#1a1530;border:2px solid #ffd23f;border-radius:16px;padding:16px;text-align:center}#evPage .card b{font-size:20px}#evPage .card .main{font-size:20px;padding:14px 18px}#gemBar button.zg{background:#84cc16}
+#evPage .card{background:#1a1530;border:2px solid #ffd23f;border-radius:16px;padding:16px;text-align:center}#evPage .card b{font-size:20px}#evPage .card .main{font-size:20px;padding:14px 18px}#gemBar button.zg{background:#84cc16}#gemBar button.fu{background:#ffd23f}#gemBar button.dg{background:#a5f3fc}
 #pvBar{position:fixed;right:8px;top:58px;z-index:99;background:#1e1b4b;border:2px solid #a78bfa;color:#fff;font-weight:900;padding:5px 10px;border-radius:12px;display:flex;gap:6px;align-items:center;font-size:12px;box-shadow:0 4px 20px #000a;opacity:.92}#pvBar input{width:90px}#pvBar button{background:#a78bfa;color:#1e1b4b;font-weight:900;padding:5px 10px;border-radius:999px}
 #spinCv{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,177vh);z-index:60;display:none;pointer-events:none}
 #onToast{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:40;background:#ff4a6a;color:#fff;font-weight:900;padding:12px 18px;border-radius:14px;display:none;box-shadow:0 6px 24px #0008}
@@ -1380,8 +1380,8 @@ function render(){
   // 캡슐
   const cw=$('caps');cw.innerHTML='';
   let gb=$('gemBar');if(!gb){gb=document.createElement('div');gb.id='gemBar';cw.parentNode.insertBefore(gb,cw)}
-  gb.style.display=(S.gems|0)>0||(S.hgems|0)>0||(S.zgems|0)>0||GEMARM?'flex':'none';gb.innerHTML=`💎 특성 보석 ${S.gems|0}개 <button>${GEMARM&&GEMARM!=='h'?'✅ 설치됨! 깔 캡슐을 골라요 (누르면 취소)':'보석 설치하기'}</button>${(S.zgems|0)>0||GEMARM==='z'?` 🧟 좀비 보석 ${S.zgems|0}개 <button class="zg">${GEMARM==='z'?'✅ 설치됨! (누르면 취소)':'좀비 보석 설치'}</button>`:''}${(S.hgems|0)>0||GEMARM==='h'?` 💻 해커 특성 보석 ${S.hgems|0}개 <button class="hk">${GEMARM==='h'?'✅ 설치됨! (누르면 취소)':'해커 보석 설치'}</button>`:''}<small>보석을 설치하고 캡슐을 까면, 그 캡슐에서 나온 캐릭터에 특성 1개가 꼭 붙어요 (실버·골드·다이아·에메랄드·루비·레인보우·관리자·타코${hackUnl()?'·해커':''})</small>`;
-  gb.querySelector('button').onclick=()=>{GEMARM=GEMARM==='n'?false:'n';render()};const hb=gb.querySelector('button.hk');if(hb)hb.onclick=()=>{GEMARM=GEMARM==='h'?false:'h';render()};const zb2=gb.querySelector('button.zg');if(zb2)zb2.onclick=()=>{GEMARM=GEMARM==='z'?false:'z';render()};
+  gb.style.display=(S.gems|0)>0||(S.hgems|0)>0||(S.zgems|0)>0||(S.dgems|0)>0||GEMARM?'flex':'none';gb.innerHTML=`💎 특성 보석 ${S.gems|0}개 ${evFx('fuse')?'<button class="fu">✨ 3개 합치기</button>':''}${(S.dgems|0)>0||GEMARM==='d'?` 💠 다이아 이상 확정 보석 ${S.dgems|0}개 <button class="dg">${GEMARM==='d'?'✅ 설치됨! (누르면 취소)':'확정 보석 설치'}</button>`:''} <button>${GEMARM&&GEMARM!=='h'?'✅ 설치됨! 깔 캡슐을 골라요 (누르면 취소)':'보석 설치하기'}</button>${(S.zgems|0)>0||GEMARM==='z'?` 🧟 좀비 보석 ${S.zgems|0}개 <button class="zg">${GEMARM==='z'?'✅ 설치됨! (누르면 취소)':'좀비 보석 설치'}</button>`:''}${(S.hgems|0)>0||GEMARM==='h'?` 💻 해커 특성 보석 ${S.hgems|0}개 <button class="hk">${GEMARM==='h'?'✅ 설치됨! (누르면 취소)':'해커 보석 설치'}</button>`:''}<small>보석을 설치하고 캡슐을 까면, 그 캡슐에서 나온 캐릭터에 특성 1개가 꼭 붙어요 (실버·골드·다이아·에메랄드·루비·레인보우·관리자·타코${hackUnl()?'·해커':''})</small>`;
+  gb.querySelector('button:not(.fu):not(.dg)').onclick=()=>{GEMARM=GEMARM==='n'?false:'n';render()};const hb=gb.querySelector('button.hk');if(hb)hb.onclick=()=>{GEMARM=GEMARM==='h'?false:'h';render()};const fu=gb.querySelector('button.fu');if(fu)fu.onclick=fuseGems;const dg=gb.querySelector('button.dg');if(dg)dg.onclick=()=>{GEMARM=GEMARM==='d'?false:'d';render()};const zb2=gb.querySelector('button.zg');if(zb2)zb2.onclick=()=>{GEMARM=GEMARM==='z'?false:'z';render()};
   [...CAPS,...(hackOn()?[hcap()]:[]),...(hackOn()?[hcap2()]:[])].forEach((cp,i)=>{const d=document.createElement('div');d.className='cap'+(cp.hack?' hackcap':'');
         d.innerHTML=`<div class="gem" style="color:${GC[cp.s]}"><i></i></div><b>${cp.n}</b><small>${cp.hk2?'💻 히든 해커부터 시작! · 터치 5번<br>해커 → 해커 프로 → 해커 마스터 → 해커 엘리트 → 해커 킹 → 해커 갓 → 최종(관리자) 💻 해커':cp.hack?'좀비에서 시작 · 터치 5번 · 값 = 이벤트 시작 때 돈의 1/40<br>📊 능력치 공개 (⬆️ = 터치 1번마다 다음 등급으로 오를 확률, 행운 포함)<table class="zst">'+zStats()+'</table>':GR[cp.s]+'에서 시작 · 터치 '+tapsOf(cp.s)+'번<br>등급이 오르면 터치 횟수가 새로 채워져요'}</small><button>${fmt(cp.cost)}원</button>`;
     const bt=d.querySelector('button');bt.disabled=S.money<cp.cost;bt.onclick=()=>{if(S.money<cp.cost)return;S.money-=cp.cost;save();updMoney();openCapsule(i)};cw.appendChild(d)});
@@ -1444,7 +1444,7 @@ function closeOv(){ov.classList.remove('on');mode=null;render()}
 let cap=null;
 function openCapsule(i){
   const L2=[...CAPS,...(hackOn()?[hcap()]:[]),...(hackOn()?[hcap2()]:[])],cp=L2[i]||CAPS[0];cap={cp,tier:cp.s,taps:tapsOf(cp.s),max:tapsOf(cp.s),phase:'tap',t:0,shake:0,flash:0,cut:null,res:null,parts:[],queue:[]};
-  if(GEMARM==='z'&&(S.zgems|0)>0){S.zgems--;GEMARM=false;cap.gem='z';save()}else if(GEMARM==='h'&&(S.hgems|0)>0){S.hgems--;GEMARM=false;cap.gem='h';save()}else if(GEMARM==='n'&&(S.gems|0)>0){S.gems--;GEMARM=false;cap.gem=1;save()}
+  if(GEMARM==='d'&&(S.dgems|0)>0){S.dgems--;GEMARM=false;cap.gem='d';save()}else if(GEMARM==='z'&&(S.zgems|0)>0){S.zgems--;GEMARM=false;cap.gem='z';save()}else if(GEMARM==='h'&&(S.hgems|0)>0){S.hgems--;GEMARM=false;cap.gem='h';save()}else if(GEMARM==='n'&&(S.gems|0)>0){S.gems--;GEMARM=false;cap.gem=1;save()}
   mode='cap';ov.classList.add('on');fit();btns([],[]);snd(300,.2,'triangle',.08,2);
 }
 function capTap(){
@@ -1493,11 +1493,14 @@ function finishCap(){
     if(o){o.lv++;o.cnt++}else S.own[ch.n]={lv:1,cnt:1};
     if(!S.eq.some(n=>n))S.eq[0]=ch.n;
     let tr=null;const ee=evState();
-    if(c.gem==='h')tr=giveTr(ch.n,'hacker',44.444);
+    if(c.gem==='d'){const x=rollDGem();tr=giveTr(ch.n,x[0],x[1])}
+    else if(c.gem==='h')tr=giveTr(ch.n,'hacker',44.444);
     else if(c.gem==='z'){}
     else if(c.gem){const x=rollGemTr();tr=giveTr(ch.n,x[0],x[1])}
     else if(ee&&ee.sun2&&(ee.phase==='hack'||ee.phase==='rain')){const x=ee.phase==='hack'?['hacker',44.444,.044]:['rainbow',10,.05];if(Math.random()<x[2])tr=giveTr(ch.n,x[0],x[1])}
     else if(ee&&ee.sat&&ee.phase==='tr'){const x=EVTR[ee.tr];if(Math.random()<x[2])tr=giveTr(ch.n,x[0],x[1])}
+    else if(ee&&ee.sat2&&ee.trk){const x=TRV[ee.trk];if(Math.random()<x[2])tr=giveTr(ch.n,x[0],x[1])}
+    if(evFx('mine'))mineCap();
     save();c.res={ch,isNew,lv:S.own[ch.n].lv,tr};c.phase='reveal';c.t=0;snd(880,.5,'triangle',.08,1.5);
     for(let k=0;k<60;k++){const a=rnd(0,PI2),v=rnd(100,500);c.parts.push({x:W/2,y:H/2-30,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1.2,col:GC[c.tier]})}
   },700);
@@ -2877,7 +2880,7 @@ function stepBat(dt){
     const win=!Bn&&A>0;b.end={win,t:0};B.dom=null;
     if(b.gemSt&&S.best>=2){const old=S.gemSt.k;let k=old;while(k===old)k=1+Math.floor(Math.random()*S.best);S.gemSt={d:dayKey(),k};save();toast(`💎 보석 스테이지가 ${k}스테이지로 바뀌었어요!`)} // 보석 스테이지: 깨도/져도 다른 스테이지로
     if(b.pvp){pvpEnd(b,win);snd(win?660:200,.5,win?'triangle':'sawtooth',.07,win?1.5:.5);return}
-    if(win){const r=reward(b.k)*moneyMul();S.money+=r;b.end.r=r;if(b.k>S.best)S.best=b.k;if(b.gem2){S.gems=(S.gems|0)+3;toast('💎 특성 보석 3개를 얻었어요!')}if(b.gemSt){if(Math.random()<.67){S.gems=(S.gems|0)+1;toast('💎 특성 보석을 얻었어요! (뽑기 탭에서 설치할 수 있어요)')}else toast('💎 이번엔 보석이 안 나왔어요… (67% 확률)')}save();snd(660,.5,'triangle',.08,1.5);setTimeout(()=>snd(990,.6,'triangle',.08,1.3),180)}else snd(200,.6,'sawtooth',.06,.5);
+    if(win){const r=reward(b.k)*moneyMul();S.money+=r;b.end.r=r;if(evFx('race'))raceWin();if(b.k>S.best)S.best=b.k;if(b.gem2){S.gems=(S.gems|0)+3;toast('💎 특성 보석 3개를 얻었어요!')}if(b.gemSt){if(Math.random()<.67){S.gems=(S.gems|0)+1;toast('💎 특성 보석을 얻었어요! (뽑기 탭에서 설치할 수 있어요)')}else toast('💎 이번엔 보석이 안 나왔어요… (67% 확률)')}save();snd(660,.5,'triangle',.08,1.5);setTimeout(()=>snd(990,.6,'triangle',.08,1.3),180)}else snd(200,.6,'sawtooth',.06,.5);
     const nx=b.k+1;
     btns([],win?[['다음 스테이지 ▶',()=>startBattle(nx),1],['🎁 뽑으러 가기',()=>{closeOv();document.querySelector('[data-p=pGacha]').click()}],['나가기',closeOv]]:[['다시 도전',()=>startBattle(b.k),1],['🧍 팀 바꾸기',()=>{AUTO=false;closeOv();document.querySelector('[data-p=pChar]').click()}],['나가기',()=>{AUTO=false;clearTimeout(autoT);closeOv()}]]);
     if(win&&evFx('dice'))startDice(b);
@@ -3151,7 +3154,7 @@ const mmss=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%
 function evNextText(){const d=new Date();for(let i=0;i<8;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i,21,0,0);if((x.getDay()===6||x.getDay()===0)&&x>d){const h=Math.floor((x-d)/36e5),m=Math.floor((x-d)/6e4)%60;return(h>=24?Math.floor(h/24)+'일 ':'')+(h%24)+'시간 '+m+'분 뒤'}}return''}
 function updEvBanner(){zTick();const el=$('evBanner');if(!el)return;const e=evState(),vb=$('evVote');
   if(!e){el.className='evb';$('evText').textContent='🎉 주말 이벤트: 토·일 밤 9시~12시 (다음 이벤트까지 '+evNextText()+')';if(SPEED===67)SPEED=4;vb.style.display='none';return}
-  el.className='evb on';spinCheck(e);satTick(e);if(e.sat){satBanner(e);return}
+  el.className='evb on';if(e.sat2){sat2Banner(e);return}spinCheck(e);satTick(e);if(e.sat){satBanner(e);return}
   if(e.sun2){sun2Tick(e);sun2Banner(e);zBan();return}
   if(e.wk&&!e.R.toast){e.R.toast=1;toast('⚡ 평일 깜짝 이벤트가 터졌어요!! (1초마다 0.005% 확률)')}
   if(e.phase==='start'){$('evText').textContent=`🎉 주말 밤 이벤트 시작! 첫 5분은 ${EVFX.money} (${mmss(e.left)} 남음)`;vb.style.display='none'}
@@ -3342,7 +3345,7 @@ function satCounts(r){const V=satVote(),p=Math.min(1,r/57),q=1-p;
   const fa=V.my==='a'?578694:578695,fb=V.my==='b'?421305:421306;
   let a=Math.floor(120000+(fa-120000)*p+Math.sin(r*1.7)*40000*q),b=Math.floor(150000+(fb-150000)*p+Math.cos(r*1.3)*50000*q);
   return{a:a+(V.my==='a'?1:0),b:b+(V.my==='b'?1:0)}}
-function satState(t){const s=SAT,o={sat:1};
+function satState(t){const sk=satIdea();if(sk)return sat2State(t,sk);const s=SAT,o={sat:1};
   if(t<s.money)return{...o,phase:'start',fx:['money'],left:s.money-t};
   if(t<s.vote)return{...o,phase:'satvote',fx:[],left:s.vote-t,r:t-s.money};
   if(t<s.silver)return{...o,phase:'tr',tr:'silver',fx:[],left:s.silver+3-t};
@@ -3469,6 +3472,61 @@ function sunPreview(){if(window.__preview)return;  window.__preview=1;window.__e
   b.querySelector('button').onclick=()=>location.reload();
   $('pvR').oninput=()=>{const r=+$('pvR').value,now=evSecs();window.__evSkip=now;window.__evT0=Date.now();window.__evRate=r;$('pvRv').textContent=r+'배속'};setInterval(()=>{const t=evSecs();$('pvT').textContent='· 지금 '+(t<3600?'9':'10')+':'+String(Math.floor(t%3600/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')},250);
   document.querySelector('[data-p=pGacha]').click();toast('👀 미리보기 시작! 오른쪽 위에서 1~20배속을 골라요 (여기서 받은 건 저장 안 돼요)')}
+/* ================= 토요일 새 이벤트 3종 (12/26: 보석 공장, 1/2: 스테이지 레이스, 1/9: 특성 투표 대전) ================= */
+const SAT2_DAYS={'2026-12-26':3,'2027-1-2':2,'2027-1-9':1};
+const satIdea=()=>window.__satIdea||SAT2_DAYS[dayKey()]||0;
+const TRV={silver:['silver',1.5,.367],dia:['dia',3,.15],emer:['emer',5,.125],ruby:['ruby',7.77,.10],rainbow:['rainbow',10,.05],taco:['taco',1.5,.25]};
+const TVR=[['silver','dia'],['emer','ruby'],['rainbow','taco']];
+function sat2State(t,k){const o={sat2:1,idea:k,t},m={money:1,luck:1,speed:1,dmg:1};
+  const R=(ph,fx,left,ex)=>({...o,phase:ph,fx:fx||[],mul:m,left,...(ex||{})});
+  if(k===3){ // 💎 보석 공장
+    if(t<300){m.money=2;return R('money',[],300-t)}
+    if(t<900)return R('mine',['mine'],900-t);
+    if(t<1200)return R('fuse',['fuse'],1200-t);
+    if(t<1500)return R('gemst',['gem'],1500-t);
+    if(t<2100){m.luck=3;return R('after',[],2100-t)}
+    return R('bye',[],0)}
+  if(k===2){ // 🏁 스테이지 레이스
+    if(t<300){m.money=2;return R('money',[],300-t)}
+    if(t<1200)return R('race',['race'],1200-t);
+    if(t<1800){m.speed=20;return R('after',[],1800-t)}
+    return R('bye',[],0)}
+  // 🗳️ 특성 투표 대전
+  if(t<600){m.money=2;return R('money',[],600-t)}
+  for(let i=0;i<3;i++){const v0=600+i*240;
+    if(t<v0+60)return R('vote',[],v0+60-t,{round:i,r:t-v0});
+    if(t<v0+240){const w=tvWin(i);return R('trait',[],v0+240-t,{round:i,trk:w})}}
+  if(t<1920){m.luck=2;return R('after',[],1920-t)}
+  return R('bye',[],0)}
+const TVV={};
+function tvVote(i){const k=dayKey()+'#'+i;return TVV[k]||(TVV[k]={my:null})}
+function tvWin(i){return seeded(dayKey()+'#tv'+i)()<.5?TVR[i][0]:TVR[i][1]}
+function tvCounts(i,r){const V=tvVote(i),w=tvWin(i),wa=w===TVR[i][0],rs=seeded(dayKey()+'#tvc'+i),gap=20000+Math.floor(rs()*300000);
+  const fw=500000+Math.floor(gap/2),fl=500000-Math.ceil(gap/2),p=Math.min(1,r/57),q=1-p;
+  let a=(wa?fw:fl),b=(wa?fl:fw);a=Math.floor(300000+(a-300000)*p+Math.sin(r*1.3+i)*60000*q);b=Math.floor(300000+(b-300000)*p+Math.cos(r*1.7+i)*60000*q);
+  return{a:a+(V.my==='a'?1:0),b:b+(V.my==='b'?1:0)}}
+function raceSt(){const k=dayKey();if(!S.race||S.race.d!==k)S.race={d:k,n:0,got:{}};return S.race}
+const RACE=[[10,'💎 특성 보석 1개',()=>{S.gems=(S.gems|0)+1}],[30,'💎 특성 보석 3개',()=>{S.gems=(S.gems|0)+3}],[50,'💻 해커 특성 보석 1개',()=>{S.hgems=(S.hgems|0)+1}],[100,'🎟️ 100스테이지 티켓',()=>{S.t100=(S.t100|0)+1}]];
+function raceWin(){const r=raceSt();r.n++;for(const[n,nm,f]of RACE)if(r.n>=n&&!r.got[n]){r.got[n]=1;f();toast(`🏁 ${n}판 달성! ${nm}`)}}
+function mineSt(){const k=dayKey();if(!S.mine||S.mine.d!==k)S.mine={d:k,sh:0};return S.mine}
+function mineCap(){const m=mineSt();m.sh++;if(m.sh>=5){m.sh-=5;S.gems=(S.gems|0)+1;toast('💎 보석 조각 5개 → 특성 보석 1개!')}else toast(`🪨 보석 조각 ${m.sh}/5`)}
+const DGEMTR=()=>(hackUnl()?[...GEMTR,['hacker',44.444,4.4]]:GEMTR).filter(x=>['dia','emer','ruby','rainbow','adm','hacker'].includes(x[0]));
+function rollDGem(){const L=DGEMTR(),tot=L.reduce((a,x)=>a+x[2],0);let r=Math.random()*tot;for(const x of L){if((r-=x[2])<0)return x}return L[0]}
+function fuseGems(){if((S.gems|0)<3){toast('💎 특성 보석이 3개 있어야 해요');return}S.gems-=3;S.dgems=(S.dgems|0)+1;save();snd(990,.3,'triangle',.08,1.6);toast('✨ 보석 3개를 합쳐서 💠 다이아 이상 확정 보석을 만들었어요!');render()}
+function sat2Banner(e){const T=$('evText'),vb=$('evVote');vb.style.display='none';const L=e.left?` (${mmss(e.left)} 남음)`:'';
+  const nm={3:'💎 보석 공장',2:'🏁 스테이지 레이스',1:'🗳️ 특성 투표 대전'}[e.idea];
+  if(e.phase==='money')T.textContent=`${nm}! 먼저 💰 돈 두배${L}`;
+  else if(e.phase==='mine'){const m=mineSt();T.textContent=`⛏️ 보석 캐기! 캡슐을 깔 때마다 보석 조각 1개 (지금 ${m.sh}/5 · 5개면 특성 보석)${L}`}
+  else if(e.phase==='fuse')T.textContent=`✨ 보석 합치기! 뽑기 탭에서 특성 보석 3개 → 💠 다이아 이상 확정 보석 (내 보석 ${S.gems|0}개)${L}`;
+  else if(e.phase==='gemst'){const k=gemStageK();T.textContent=k?`💎 보석 스테이지! ${k}스테이지를 깨면 67% 확률로 특성 보석 (배속 불가)${L}`:`💎 보석 스테이지! (스테이지를 1개 이상 깨야 해요)${L}`}
+  else if(e.phase==='race'){const r=raceSt(),nx=RACE.find(x=>r.n<x[0]);T.textContent=`🏁 스테이지 레이스! 이벤트 동안 깬 판: ${r.n}판${nx?` · 다음 목표 ${nx[0]}판 → ${nx[1]}`:' · 모든 목표 달성! 🎉'}${L}`}
+  else if(e.phase==='vote'){const c=tvCounts(e.round,e.r),V=tvVote(e.round),P=TVR[e.round];T.textContent=`🗳️ ${['1차','2차','결승'][e.round]} 투표! 100만 명이 투표하고 있어요${L}`;vb.style.display='flex';
+    for(const side of['a','b']){const b=$('evV'+side),tk=P[side==='a'?0:1],tt=TRS[tk],x=TRV[tk];b.textContent=`${tt.e} ${tt.n} (${tk==='taco'?'체력':'공격'} ×${x[1]})  ${c[side].toLocaleString()}표${V.my===side?' ✔ 내 표':''}`;
+      b.className=(V.my===side?'mine ':'')+(c[side]>=c[side==='a'?'b':'a']?'lead':'');b.disabled=!!V.my;b.onclick=()=>{if(!V.my){V.my=side;snd(800,.15,'triangle',.06,1.5);updEvBanner()}}}}
+  else if(e.phase==='trait'){const tt=TRS[e.trk],x=TRV[e.trk];T.textContent=`${tt.e} ${tt.n} 특성 이벤트! 캡슐에서 나온 캐릭터에 ${Math.round(x[2]*1000)/10}% 확률로 ${tt.n} 특성 (${e.trk==='taco'?'체력':'공격'} ×${x[1]})${L}`}
+  else if(e.phase==='after')T.textContent=`🎁 마무리 보너스! ${e.mul.luck>1?'🍀 행운 '+e.mul.luck+'배':''}${e.mul.speed>1?'⚡ '+e.mul.speed+'배속':''}${L}`;
+  else T.textContent=`🌙 토요일 ${nm} 끝! 일요일을 기대하세요`}
+
 setInterval(updEvBanner,1000);
 /* 🔑 숫자 비밀번호를 넣으면 아이디어 제공자를 얻어요 */
 /* 🔑 계산기 같은 숫자판 */
