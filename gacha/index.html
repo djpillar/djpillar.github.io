@@ -70,7 +70,7 @@ h2{font:400 22px 'Black Han Sans',sans-serif;margin:6px 0 12px}
 #pwPad{position:fixed;inset:0;background:#000a;z-index:90;display:none;align-items:center;justify-content:center}#pwPad .pp{background:#1a1a2e;border:2px solid #3a3a60;border-radius:20px;padding:16px;width:min(86vw,300px);box-shadow:0 10px 40px #000}#pwPad .pt{text-align:center;font-weight:900;margin-bottom:10px}#pwPad .pd{background:#0b0b16;border-radius:12px;padding:14px;text-align:right;font-size:26px;font-weight:900;letter-spacing:4px;min-height:34px;margin-bottom:12px;color:#7dffb0}#pwPad .pd.empty{font-size:15px;letter-spacing:0;color:#666}#pwPad .pd.bad{color:#ff5a6a;font-size:18px;letter-spacing:0}#pwPad .pk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#pwPad .pk button{background:#2a2a48;color:#fff;font-size:22px;font-weight:900;padding:14px 0;border-radius:12px}#pwPad .pk button:active{background:#3d3d6a}#pwPad .pk .wide{grid-column:span 1;font-size:16px}#pwPad .pk .go{grid-column:span 2;background:#ffd23f;color:#201000}
 #zWrap{position:fixed;inset:0;z-index:95;background:#000}#zWrap iframe{width:100%;height:100%;border:0}
 .zcard{background:linear-gradient(135deg,#0b1f0b,#1a0d0d);border:2px solid #84cc16;border-radius:16px;padding:12px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}.zcard .zt b{color:#a3e635;font-size:17px}.zcard small{display:block;color:#bbb}.zcard .zgo{background:#84cc16;color:#0b1f0b;font-weight:900;padding:12px;font-size:17px}.zcard .ztok{font-weight:900;color:#ffd23f}.zshop{display:flex;flex-wrap:wrap;gap:6px}.zshop button{font-size:12px;padding:7px 9px;font-weight:800}.zshop .zt1{background:#2a3a1a;color:#d9f99d}.zshop .zt2{background:#3a2a1a;color:#fde68a}.zshop .zt3{background:#5a1010;color:#fecaca}.zshop button:disabled{opacity:.4}
-#evPage .card{background:#1a1530;border:2px solid #ffd23f;border-radius:16px;padding:16px;text-align:center}#evPage .card b{font-size:20px}#evPage .card .main{font-size:20px;padding:14px 18px}#gemBar button.zg{background:#84cc16}#gemBar button.fu{background:#ffd23f}#gemBar button.dg{background:#a5f3fc}
+#evPage .card{background:#1a1530;border:2px solid #ffd23f;border-radius:16px;padding:16px;text-align:center}#evPage .card b{font-size:20px}#evPage .card .main{font-size:20px;padding:14px 18px}#gemBar button.zg{background:#84cc16}#gemBar button.ag{background:#a3e635}#gemBar button.fg{background:#d6a35c}.tug{height:16px;background:#7f1d1d;border-radius:8px;overflow:hidden}.tug i{display:block;height:100%;background:#22c55e}#srvMsg .srv.alien{background:linear-gradient(90deg,#1a2e05,#3f6212);border-color:#a3e635}#srvMsg .srv.alien small{color:#d9f99d}#gemBar button.fu{background:#ffd23f}#gemBar button.dg{background:#a5f3fc}
 #pvBar{position:fixed;right:8px;top:58px;z-index:99;background:#1e1b4b;border:2px solid #a78bfa;color:#fff;font-weight:900;padding:5px 10px;border-radius:12px;display:flex;gap:6px;align-items:center;font-size:12px;box-shadow:0 4px 20px #000a;opacity:.92}#pvBar input{width:90px}#pvBar button{background:#a78bfa;color:#1e1b4b;font-weight:900;padding:5px 10px;border-radius:999px}
 #spinCv{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,177vh);z-index:60;display:none;pointer-events:none}
 #onToast{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:40;background:#ff4a6a;color:#fff;font-weight:900;padding:12px 18px;border-radius:14px;display:none;box-shadow:0 6px 24px #0008}
@@ -1044,6 +1044,7 @@ function stat(c,lv=1,mul=1){
   if(c.adm)return{hp:1e308,atk:1e308,range:260,spd:150};
   if(c.idea)return{hp:5e22,atk:1e22,range:230,spd:110};
   if(c.hackboss)return{hp:5e22,atk:1e22,range:230,spd:115};
+  if(c.teamc)return{hp:5e22,atk:1e22,range:230,spd:120};
   let k=Math.pow(1.85,ordOf(c.g))*(1+.15*(lv-1))*c.f*mul;
   if(isHid(c.g)&&mul===1){const hi=HCHAIN.indexOf(c.g);k=1.2e32*Math.pow(1.4,hi)*(1+.15*(lv-1))*c.f/(c.role==='m'?150:100)} // 히든(언더테일·심판자 이상)은 체력 1구(1e32) 넘음, 위 등급일수록 더 셈
   if(c.n==='무감정 신지')return{hp:1,atk:4.44e70,range:230,spd:110};
@@ -1380,8 +1381,9 @@ function render(){
   // 캡슐
   const cw=$('caps');cw.innerHTML='';
   let gb=$('gemBar');if(!gb){gb=document.createElement('div');gb.id='gemBar';cw.parentNode.insertBefore(gb,cw)}
-  gb.style.display=(S.gems|0)>0||(S.hgems|0)>0||(S.zgems|0)>0||(S.dgems|0)>0||GEMARM?'flex':'none';gb.innerHTML=`💎 특성 보석 ${S.gems|0}개 ${evFx('fuse')?'<button class="fu">✨ 3개 합치기</button>':''}${(S.dgems|0)>0||GEMARM==='d'?` 💠 다이아 이상 확정 보석 ${S.dgems|0}개 <button class="dg">${GEMARM==='d'?'✅ 설치됨! (누르면 취소)':'확정 보석 설치'}</button>`:''} <button>${GEMARM&&GEMARM!=='h'?'✅ 설치됨! 깔 캡슐을 골라요 (누르면 취소)':'보석 설치하기'}</button>${(S.zgems|0)>0||GEMARM==='z'?` 🧟 좀비 보석 ${S.zgems|0}개 <button class="zg">${GEMARM==='z'?'✅ 설치됨! (누르면 취소)':'좀비 보석 설치'}</button>`:''}${(S.hgems|0)>0||GEMARM==='h'?` 💻 해커 특성 보석 ${S.hgems|0}개 <button class="hk">${GEMARM==='h'?'✅ 설치됨! (누르면 취소)':'해커 보석 설치'}</button>`:''}<small>보석을 설치하고 캡슐을 까면, 그 캡슐에서 나온 캐릭터에 특성 1개가 꼭 붙어요 (실버·골드·다이아·에메랄드·루비·레인보우·관리자·타코${hackUnl()?'·해커':''})</small>`;
-  gb.querySelector('button:not(.fu):not(.dg)').onclick=()=>{GEMARM=GEMARM==='n'?false:'n';render()};const hb=gb.querySelector('button.hk');if(hb)hb.onclick=()=>{GEMARM=GEMARM==='h'?false:'h';render()};const fu=gb.querySelector('button.fu');if(fu)fu.onclick=fuseGems;const dg=gb.querySelector('button.dg');if(dg)dg.onclick=()=>{GEMARM=GEMARM==='d'?false:'d';render()};const zb2=gb.querySelector('button.zg');if(zb2)zb2.onclick=()=>{GEMARM=GEMARM==='z'?false:'z';render()};
+  gb.style.display=(S.gems|0)>0||(S.hgems|0)>0||(S.zgems|0)>0||(S.dgems|0)>0||(S.agems|0)>0||(S.fgems|0)>0||GEMARM?'flex':'none';gb.innerHTML=`💎 특성 보석 ${S.gems|0}개 ${(S.agems|0)>0||GEMARM==='a'?` 👽 외계인 보석 ${S.agems|0}개 <button class="ag">${GEMARM==='a'?'✅ 설치됨':'설치'}</button>`:''}${(S.fgems|0)>0||GEMARM==='f'?` 🦴 화석 보석 ${S.fgems|0}개 <button class="fg">${GEMARM==='f'?'✅ 설치됨':'설치'}</button>`:''}${evFx('fuse')?'<button class="fu">✨ 3개 합치기</button>':''}${(S.dgems|0)>0||GEMARM==='d'?` 💠 다이아 이상 확정 보석 ${S.dgems|0}개 <button class="dg">${GEMARM==='d'?'✅ 설치됨! (누르면 취소)':'확정 보석 설치'}</button>`:''} <button>${GEMARM&&GEMARM!=='h'?'✅ 설치됨! 깔 캡슐을 골라요 (누르면 취소)':'보석 설치하기'}</button>${(S.zgems|0)>0||GEMARM==='z'?` 🧟 좀비 보석 ${S.zgems|0}개 <button class="zg">${GEMARM==='z'?'✅ 설치됨! (누르면 취소)':'좀비 보석 설치'}</button>`:''}${(S.hgems|0)>0||GEMARM==='h'?` 💻 해커 특성 보석 ${S.hgems|0}개 <button class="hk">${GEMARM==='h'?'✅ 설치됨! (누르면 취소)':'해커 보석 설치'}</button>`:''}<small>보석을 설치하고 캡슐을 까면, 그 캡슐에서 나온 캐릭터에 특성 1개가 꼭 붙어요 (실버·골드·다이아·에메랄드·루비·레인보우·관리자·타코${hackUnl()?'·해커':''})</small>`;
+  const ag=gb.querySelector('button.ag');if(ag)ag.onclick=()=>{GEMARM=GEMARM==='a'?false:'a';render()};const fg=gb.querySelector('button.fg');if(fg)fg.onclick=()=>{GEMARM=GEMARM==='f'?false:'f';render()};
+  gb.querySelector('button:not(.fu):not(.dg):not(.ag):not(.fg)').onclick=()=>{GEMARM=GEMARM==='n'?false:'n';render()};const hb=gb.querySelector('button.hk');if(hb)hb.onclick=()=>{GEMARM=GEMARM==='h'?false:'h';render()};const fu=gb.querySelector('button.fu');if(fu)fu.onclick=fuseGems;const dg=gb.querySelector('button.dg');if(dg)dg.onclick=()=>{GEMARM=GEMARM==='d'?false:'d';render()};const zb2=gb.querySelector('button.zg');if(zb2)zb2.onclick=()=>{GEMARM=GEMARM==='z'?false:'z';render()};
   [...CAPS,...(hackOn()?[hcap()]:[]),...(hackOn()?[hcap2()]:[])].forEach((cp,i)=>{const d=document.createElement('div');d.className='cap'+(cp.hack?' hackcap':'');
         d.innerHTML=`<div class="gem" style="color:${GC[cp.s]}"><i></i></div><b>${cp.n}</b><small>${cp.hk2?'💻 히든 해커부터 시작! · 터치 5번<br>해커 → 해커 프로 → 해커 마스터 → 해커 엘리트 → 해커 킹 → 해커 갓 → 최종(관리자) 💻 해커':cp.hack?'좀비에서 시작 · 터치 5번 · 값 = 이벤트 시작 때 돈의 1/40<br>📊 능력치 공개 (⬆️ = 터치 1번마다 다음 등급으로 오를 확률, 행운 포함)<table class="zst">'+zStats()+'</table>':GR[cp.s]+'에서 시작 · 터치 '+tapsOf(cp.s)+'번<br>등급이 오르면 터치 횟수가 새로 채워져요'}</small><button>${fmt(cp.cost)}원</button>`;
     const bt=d.querySelector('button');bt.disabled=S.money<cp.cost;bt.onclick=()=>{if(S.money<cp.cost)return;S.money-=cp.cost;save();updMoney();openCapsule(i)};cw.appendChild(d)});
@@ -1395,7 +1397,7 @@ function render(){
   const dx=$('dex');if($('pChar')&&$('pChar').classList.contains('on')){dx.innerHTML='';
   const total=CH.length,have=CH.filter(c=>S.own[c.n]).length;
   dx.insertAdjacentHTML('beforeend',`<p class="hint">모은 캐릭터 ${have} / ${total}</p>`);
-  const SPC=[...(S.admin&&S.own[ADM.n]?[ADM]:[]),...(S.own[IDEA.n]?[IDEA]:[]),...(S.own['해커']?[BY['해커']]:[])];
+  const SPC=[...(S.admin&&S.own[ADM.n]?[ADM]:[]),...(S.own[IDEA.n]?[IDEA]:[]),...(S.own['해커']?[BY['해커']]:[]),...Object.values(TEAMC).filter(c=>S.own[c.n])];
   for(const g of [...(SPC.length?[ADM.g]:[]),...ORD,...HCHAIN,207,208,209,210,211,212,HACK,213,214,215,216,217]){
     const list=g===ADM.g?SPC:CH.filter(c=>c.g===g),hidden=(isHid(g)||g>=206)&&!list.some(c=>S.own[c.n]);
     dx.insertAdjacentHTML('beforeend',`<div class="grade" style="color:${hidden?'#666':GC[g]}">${hidden?'??? (히든 등급)':GR[g]+(isHid(g)?' (히든)':'')}<span>${list.filter(c=>S.own[c.n]).length}/${list.length}</span></div>`);
@@ -1413,7 +1415,7 @@ function render(){
   const sw=$('stages');sw.innerHTML='';
   const last=Math.max(S.best+4,5);
   const gk=evFx('gem')?gemStageK():0,gk2=evFx('gem2')?(S.best|0):0;
-  zCard(sw);
+  zCard(sw);sun3Card(sw);
   for(let k=1;k<=last;k++){const{c,g,mul}=stageEnemy(k),lock=k>S.best+1,done=k<=S.best;
     const d=document.createElement('div');d.className='st'+(lock?' lock':'')+(done?' done':'');
     const ic=document.createElement('canvas');ic.width=ic.height=116;const c2=ic.getContext('2d');if(lock)c2.filter='brightness(0)';drawAI(c2,newAI(k).o,58,72,1.45);d.appendChild(ic);
@@ -1444,7 +1446,7 @@ function closeOv(){ov.classList.remove('on');mode=null;render()}
 let cap=null;
 function openCapsule(i){
   const L2=[...CAPS,...(hackOn()?[hcap()]:[]),...(hackOn()?[hcap2()]:[])],cp=L2[i]||CAPS[0];cap={cp,tier:cp.s,taps:tapsOf(cp.s),max:tapsOf(cp.s),phase:'tap',t:0,shake:0,flash:0,cut:null,res:null,parts:[],queue:[]};
-  if(GEMARM==='d'&&(S.dgems|0)>0){S.dgems--;GEMARM=false;cap.gem='d';save()}else if(GEMARM==='z'&&(S.zgems|0)>0){S.zgems--;GEMARM=false;cap.gem='z';save()}else if(GEMARM==='h'&&(S.hgems|0)>0){S.hgems--;GEMARM=false;cap.gem='h';save()}else if(GEMARM==='n'&&(S.gems|0)>0){S.gems--;GEMARM=false;cap.gem=1;save()}
+  if(GEMARM==='a'&&(S.agems|0)>0){S.agems--;GEMARM=false;cap.gem='a';save()}else if(GEMARM==='f'&&(S.fgems|0)>0){S.fgems--;GEMARM=false;cap.gem='f';save()}else if(GEMARM==='d'&&(S.dgems|0)>0){S.dgems--;GEMARM=false;cap.gem='d';save()}else if(GEMARM==='z'&&(S.zgems|0)>0){S.zgems--;GEMARM=false;cap.gem='z';save()}else if(GEMARM==='h'&&(S.hgems|0)>0){S.hgems--;GEMARM=false;cap.gem='h';save()}else if(GEMARM==='n'&&(S.gems|0)>0){S.gems--;GEMARM=false;cap.gem=1;save()}
   mode='cap';ov.classList.add('on');fit();btns([],[]);snd(300,.2,'triangle',.08,2);
 }
 function capTap(){
@@ -1493,7 +1495,9 @@ function finishCap(){
     if(o){o.lv++;o.cnt++}else S.own[ch.n]={lv:1,cnt:1};
     if(!S.eq.some(n=>n))S.eq[0]=ch.n;
     let tr=null;const ee=evState();
-    if(c.gem==='d'){const x=rollDGem();tr=giveTr(ch.n,x[0],x[1])}
+    if(c.gem==='a')tr=giveTr(ch.n,'alien',77);
+    else if(c.gem==='f')tr=giveTr(ch.n,'ancient',2+Math.floor(Math.random()*19));
+    else if(c.gem==='d'){const x=rollDGem();tr=giveTr(ch.n,x[0],x[1])}
     else if(c.gem==='h')tr=giveTr(ch.n,'hacker',44.444);
     else if(c.gem==='z'){}
     else if(c.gem){const x=rollGemTr();tr=giveTr(ch.n,x[0],x[1])}
@@ -2707,17 +2711,18 @@ const DDESC={imz:'부 스켈레톤·백더맨·최래곤·임거미·강리퍼·
 const AY0=58,AY1=408;
 let B=null;
 function mkUnit(c,side,x,y,lv,mul,slot){const st=stat(c,lv,mul),nol=c.src==='놀고'&&c.n!=='폭주 열차';
-  return{c,side,x,y,hp:c.n==='무감정 신지'?1:c.adm?1e308:c.idea||c.hackboss?5e22:st.hp*10,max:c.n==='무감정 신지'?1:c.adm?1e308:c.idea||c.hackboss?5e22:st.hp*10,atk:st.atk,pref:nol?170:c.role==='m'?46:190,spd:st.spd,cd:rnd(.3,.9),gauge:rnd(0,20),dg:rnd(0,12),frozen:0,face:side==='A'?1:-1,life:-1,hitT:0,kx:0,ky:0,inv:0,stun:0,lunge:0,dash:0,slot,ghost:[],combo:0}}
+  return{c,side,x,y,hp:c.n==='무감정 신지'?1:c.adm?1e308:c.idea||c.hackboss||c.teamc?5e22:st.hp*10,max:c.n==='무감정 신지'?1:c.adm?1e308:c.idea||c.hackboss||c.teamc?5e22:st.hp*10,atk:st.atk,pref:nol?170:c.role==='m'?46:190,spd:st.spd,cd:rnd(.3,.9),gauge:rnd(0,20),dg:rnd(0,12),frozen:0,face:side==='A'?1:-1,life:-1,hitT:0,kx:0,ky:0,inv:0,stun:0,lunge:0,dash:0,slot,ghost:[],combo:0}}
 function startBattle(k,pvp){
   if(pvp)pvp.team=(pvp.team||[]).filter(t=>t&&BY[t.n]);
   const ai=pvp?{name:pvp.nick,team:pvp.team.map(t=>BY[t.n]),lv:pvp.team.map(t=>t.lv),mul:1,g:Math.max(...pvp.team.map(t=>BY[t.n].g)),o:pvp.o}:newAI(k);
-  const U=[];S.eq.forEach((n,i)=>{if(n&&BY[n])U.push(mkUnit(BY[n],'A',140,120+i*120,S.own[n]?.lv||1,1,i))});
+  const U=[],noAbd=S.eq.some(n=>n&&BY[n]&&!abdOn(n));S.eq.forEach((n,i)=>{if(n&&BY[n]&&!(noAbd&&abdOn(n)))U.push(mkUnit(BY[n],'A',140,120+i*120,S.own[n]?.lv||1,1,i))});
   if(!pvp&&zBonusOn())setTimeout(()=>{if(B&&!B.end&&!B.mini&&!B.pvp){B.intro=0;for(const v of B.U)if(v.side==='B')v.hp=0;say('⏩ 전투 스킵!',W/2,AY0+60,'#ffd23f',1)}},50); // 관리자 보너스: 전투 스킵
+  U.forEach(u=>{if(!u.c.teamc)return;const m=myBest(true);u.hp=u.max=Math.max(u.hp,m.bh*1.05);u.atk=Math.max(u.atk,m.ba*1.05)}); // 팀 전용 히든: 최고의 105%
   U.forEach(u=>{if(!u.c.hackboss)return;const m=myBest(true);u.hp=u.max=Math.max(u.hp,m.bh*1.01);u.atk=Math.max(u.atk,m.ba*1.01)});
   U.forEach(u=>{if(u.c.n!=='임좀비')return;const m=myBest(true);u.hp=u.max=Math.max(u.hp,m.bh*1.2);u.atk=Math.max(u.atk,m.ba*1.39)}); // 임좀비: 최고 캐릭터(무감정 신지·관리자 제외) 체력 120%, 대미지 139%
   U.forEach(u=>{if(!u.c.idea)return;const m=myBest();u.hp=u.max=Math.max(u.hp,m.bh*.99);u.atk=Math.max(u.atk,m.ba*.99)}); // 아이디어 제공자: 최고 캐릭터 체력·대미지의 99% // 아이디어 제공자 버프: 내 최고 캐릭터 체력의 90%
-  U.forEach(u=>{if(u.c.adm)return;const t=S.own[u.c.n]?.tr;if(t){if(t.k==='taco'){u.hp*=t.m;u.max*=t.m}else u.atk*=t.m}});
-  ai.team.forEach((c,i)=>{const e=mkUnit(c,'B',820,120+i*120,pvp?ai.lv[i]:1,pvp?1:ai.mul*(k===1?.5:1),i);e.face=-1;e.cd+=.6;if(pvp){const t=pvp.team[i]||{};if(t.tr&&!c.adm&&!c.idea){if(t.tr.k==='taco'){e.hp*=t.tr.m;e.max*=t.tr.m}else e.atk*=t.tr.m}if(c.idea&&pvp.ih>0){e.hp=e.max=Math.max(e.hp,pvp.ih)}if(c.idea&&pvp.ia>0)e.atk=Math.max(e.atk,pvp.ia);if(c.hackboss&&pvp.xh>0){e.hp=e.max=Math.max(e.hp,pvp.xh);e.atk=Math.max(e.atk,pvp.xa||0)}if(c.n==='임좀비'&&pvp.zh>0){e.hp=e.max=Math.max(e.hp,pvp.zh);e.atk=Math.max(e.atk,pvp.za||0)}}U.push(e)});
+  U.forEach(u=>{if(u.c.adm)return;const t=S.own[u.c.n]?.tr;if(t){if(isHpTr(t.k)){u.hp*=t.m;u.max*=t.m}else u.atk*=t.m}});
+  ai.team.forEach((c,i)=>{const e=mkUnit(c,'B',820,120+i*120,pvp?ai.lv[i]:1,pvp?1:ai.mul*(k===1?.5:1),i);e.face=-1;e.cd+=.6;if(pvp){const t=pvp.team[i]||{};if(t.tr&&!c.adm&&!c.idea){if(isHpTr(t.tr.k)){e.hp*=t.tr.m;e.max*=t.tr.m}else e.atk*=t.tr.m}if(c.idea&&pvp.ih>0){e.hp=e.max=Math.max(e.hp,pvp.ih)}if(c.idea&&pvp.ia>0)e.atk=Math.max(e.atk,pvp.ia);if(c.hackboss&&pvp.xh>0){e.hp=e.max=Math.max(e.hp,pvp.xh);e.atk=Math.max(e.atk,pvp.xa||0)}if(c.n==='임좀비'&&pvp.zh>0){e.hp=e.max=Math.max(e.hp,pvp.zh);e.atk=Math.max(e.atk,pvp.za||0)}}U.push(e)});
   B={k,pvp,ai,intro:AUTO&&!pvp?.8:1.8,U,P:[],FX:[],TX:[],t:0,slow:0,cut:null,dcut:null,dom:null,end:null,speed:SPEED,gem2:!pvp&&evFx('gem2')&&k===(S.best|0),ah:!pvp&&admHamOn()?{t:-2,hit:Math.random()<.67}:null,gemSt:!pvp&&evFx('gem')&&k===gemStageK(),shake:0,cards:[]};
   mode='bat';ov.classList.add('on');fit();batBtns();
 }
@@ -2763,8 +2768,8 @@ if(v.c.n==='무감정 신지'&&Math.random()>1e-15){if(Math.random()<.3)say('…
 function fx(o){B.FX.push(Object.assign({l:.5,L:.5},o))}
 const later=(ms,f)=>{const b0=B;setTimeout(()=>{if(B===b0&&!B.end)f()},ms/B.speed)};
 /* 아이디어 제공자 궁극기: 내가 가진 제일 좋은 캐릭터 분신 소환 (소환한 사람이 죽으면 분신도 사라짐, 여러 명 가능) */
-function myBest(ex){let best=null,bv=-1,bh=0,ba=0;for(const c of CH){const o=S.own[c.n];if(!o||c.adm||c.idea||c.hackboss||c.n==='임좀비'||(ex&&c.n==='무감정 신지'))continue;const st=stat(c,o.lv),v=st.atk*st.hp;if(v>bv){bv=v;best=c}
-  let h=c.n==='무감정 신지'?1:st.hp*10;if(o.tr&&o.tr.k==='taco')h*=o.tr.m;if(h>bh)bh=h;let a=st.atk;if(o.tr&&o.tr.k!=='taco')a*=o.tr.m;if(a>ba)ba=a}return{best,lv:best?S.own[best.n].lv:1,bh,ba}}
+function myBest(ex){let best=null,bv=-1,bh=0,ba=0;for(const c of CH){const o=S.own[c.n];if(!o||c.adm||c.idea||c.hackboss||c.teamc||c.n==='임좀비'||(ex&&c.n==='무감정 신지'))continue;const st=stat(c,o.lv),v=st.atk*st.hp;if(v>bv){bv=v;best=c}
+  let h=c.n==='무감정 신지'?1:st.hp*10;if(o.tr&&isHpTr(o.tr.k))h*=o.tr.m;if(h>bh)bh=h;let a=st.atk;if(o.tr&&o.tr.k!=='taco')a*=o.tr.m;if(a>ba)ba=a}return{best,lv:best?S.own[best.n].lv:1,bh,ba}}
 function ideaUlt(u){let best=null,bv=-1;
   const pool=u.side==='A'?CH.filter(c=>S.own[c.n]):B.U.filter(v=>v.side===u.side&&!v.minion&&v!==u).map(v=>v.c);
   for(const c of pool){if(c.adm||c.idea||c.imzf||c.hackboss)continue;const st=stat(c,u.side==='A'?S.own[c.n].lv:1),v=st.atk*st.hp;if(v>bv){bv=v;best=c}}
@@ -2772,7 +2777,7 @@ function ideaUlt(u){let best=null,bv=-1;
   if(!best){say('소환할 캐릭터가 없어요',u.x,u.y-90,'#fbbf24');return}
   if(B.U.filter(m=>m.owner===u&&m.hp>0).length>=20){say('분신이 꽉 찼어요 (20명)',u.x,u.y-90,'#fbbf24');return}
   const m=mkUnit(best,u.side,u.x+rnd(-50,50),clamp(u.y+rnd(-70,70),AY0+40,AY1-20),blv,1);
-  const t=u.side==='A'&&S.own[best.n]?.tr;if(t){if(t.k==='taco'){m.hp*=t.m;m.max*=t.m}else m.atk*=t.m}
+  const t=u.side==='A'&&S.own[best.n]?.tr;if(t){if(isHpTr(t.k)){m.hp*=t.m;m.max*=t.m}else m.atk*=t.m}
   m.minion=true;m.owner=u;m.face=u.face;m.gauge=0;B.U.push(m);
   for(let k=0;k<30;k++)B.FX.push({k:'p',x:m.x,y:m.y-10,vx:rnd(-200,200),vy:rnd(-260,40),l:.7,L:.7,col:'#fbbf24'});
   say('💡 분신 소환: '+best.n,u.x,u.y-96,'#fbbf24',1)}
@@ -2880,7 +2885,7 @@ function stepBat(dt){
     const win=!Bn&&A>0;b.end={win,t:0};B.dom=null;
     if(b.gemSt&&S.best>=2){const old=S.gemSt.k;let k=old;while(k===old)k=1+Math.floor(Math.random()*S.best);S.gemSt={d:dayKey(),k};save();toast(`💎 보석 스테이지가 ${k}스테이지로 바뀌었어요!`)} // 보석 스테이지: 깨도/져도 다른 스테이지로
     if(b.pvp){pvpEnd(b,win);snd(win?660:200,.5,win?'triangle':'sawtooth',.07,win?1.5:.5);return}
-    if(win){const r=reward(b.k)*moneyMul();S.money+=r;b.end.r=r;if(evFx('race'))raceWin();if(b.k>S.best)S.best=b.k;if(b.gem2){S.gems=(S.gems|0)+3;toast('💎 특성 보석 3개를 얻었어요!')}if(b.gemSt){if(Math.random()<.67){S.gems=(S.gems|0)+1;toast('💎 특성 보석을 얻었어요! (뽑기 탭에서 설치할 수 있어요)')}else toast('💎 이번엔 보석이 안 나왔어요… (67% 확률)')}save();snd(660,.5,'triangle',.08,1.5);setTimeout(()=>snd(990,.6,'triangle',.08,1.3),180)}else snd(200,.6,'sawtooth',.06,.5);
+    if(win){const r=reward(b.k)*moneyMul();S.money+=r;b.end.r=r;if(evFx('race'))raceWin();if(b.sp)spWin(b);{const e3=evState();if(e3&&e3.sun3&&e3.phase==='war'){s3().wins++}}if(b.k>S.best)S.best=b.k;if(b.gem2){S.gems=(S.gems|0)+3;toast('💎 특성 보석 3개를 얻었어요!')}if(b.gemSt){if(Math.random()<.67){S.gems=(S.gems|0)+1;toast('💎 특성 보석을 얻었어요! (뽑기 탭에서 설치할 수 있어요)')}else toast('💎 이번엔 보석이 안 나왔어요… (67% 확률)')}save();snd(660,.5,'triangle',.08,1.5);setTimeout(()=>snd(990,.6,'triangle',.08,1.3),180)}else snd(200,.6,'sawtooth',.06,.5);
     const nx=b.k+1;
     btns([],win?[['다음 스테이지 ▶',()=>startBattle(nx),1],['🎁 뽑으러 가기',()=>{closeOv();document.querySelector('[data-p=pGacha]').click()}],['나가기',closeOv]]:[['다시 도전',()=>startBattle(b.k),1],['🧍 팀 바꾸기',()=>{AUTO=false;closeOv();document.querySelector('[data-p=pChar]').click()}],['나가기',()=>{AUTO=false;clearTimeout(autoT);closeOv()}]]);
     if(win&&evFx('dice'))startDice(b);
@@ -2949,13 +2954,15 @@ function drawBat(dt){
     const frozen=u.frozen>0;if(frozen)ctx.filter='grayscale(1) brightness(.8)';
     const lx=u.lunge>0?u.face*14:0;
     if(u.minion)ctx.globalAlpha=.75;
-    drawChar(ctx,u.c,u.x+lx,u.y,(u.minion?.85:1.15),frozen?0:b.t,u.face);ctx.filter='none';ctx.globalAlpha=1;
+    drawChar(ctx,u.c,u.x+lx,u.y,(u.big||(u.minion?.85:1.15)),frozen?0:b.t,u.face);ctx.filter='none';ctx.globalAlpha=1;
     if(u.hitT>0){ctx.fillStyle='#fff6';ctx.beginPath();ctx.arc(u.x,u.y-8,26,0,PI2);ctx.fill()}
     if(u.stun>0)txt('💫',u.x,u.y-62,16,'#fff');
+    if(u.big)continue;
     const bw=56,by=u.y-66;
     ctx.fillStyle='#000a';ctx.fillRect(u.x-bw/2,by,bw,7);ctx.fillStyle=u.side==='A'?'#4ade80':'#ff4a6a';ctx.fillRect(u.x-bw/2,by,bw*u.hp/u.max,7);
     if(!u.minion){ctx.fillStyle='#000a';ctx.fillRect(u.x-bw/2,by+8,bw,4);ctx.fillStyle=u.gauge>90?'#fff':GC[u.c.g];ctx.fillRect(u.x-bw/2,by+8,bw*u.gauge/100,4)}
   }
+  if(b.boss){const u=b.boss,w=600,x=W/2-w/2,y=AY0+6;ctx.fillStyle='#000c';ctx.fillRect(x-4,y-4,w+8,26);ctx.fillStyle='#7f1d1d';ctx.fillRect(x,y,w,18);ctx.fillStyle='#a3e635';ctx.fillRect(x,y,w*Math.max(0,u.hp/u.max),18);txt(`👽 거대 외계인 대장  ${fmt(Math.max(0,u.hp))} / ${fmt(u.max)}`,W/2,y+10,13,'#fff',900)}
   if(b.dom&&b.dom.ty==='surehit')for(const v of b.U)if(v.side!==b.dom.side&&v.hp>0){ctx.strokeStyle=b.dom.col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(v.x,v.y-10,30,0,PI2);ctx.moveTo(v.x-40,v.y-10);ctx.lineTo(v.x+40,v.y-10);ctx.moveTo(v.x,v.y-50);ctx.lineTo(v.x,v.y+30);ctx.stroke()}
   for(const p of b.P){
     if(p.kind==='drop'){const k=1-p.l/p.L,yy=p.y-320*(1-k*k);ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(p.x,p.y+20,36*k+6,9*k+2,0,0,PI2);ctx.fill();drawObj(p.o,p.x,yy+20,b.t,p.sign);continue}
@@ -3004,7 +3011,7 @@ function drawBat(dt){
   txt(b.mini?b.mini.title+(b.mini.i===4?` · ${Math.max(0,10-b.t).toFixed(1)}초 남음`:` · 남은 사람 ${b.U.filter(u=>u.hp>0&&!u.minion).length}명`):b.pvp?`상대: 👤 ${b.ai.name}의 팀`:`상대: 🤖 ${b.ai.name} (${GR[b.ai.g]} 3명${b.k===1?', 2배 약화':''})`,W/2-30,24,15,'#fff');
   if(!b.mini)drawAI(ctx,b.ai.o,W-30,AY1-20,.75,b.t);
   if(b.intro>0){const k=Math.min(1,(1.8-b.intro)*3,b.intro*3);ctx.globalAlpha=k;ctx.fillStyle='#000b';ctx.fillRect(0,H/2-140,W,240);
-    drawAI(ctx,b.ai.o,W/2-260,H/2+10,2.4,b.t);bigText(b.pvp?'친구 등장!':'AI 플레이어 등장!',W/2+90,H/2-90,40,'#ff5a7a');txt(b.ai.name,W/2+90,H/2-48,20,'#fff',900);
+    drawAI(ctx,b.ai.o,W/2-260,H/2+10,2.4,b.t);bigText(b.pvp?'친구 등장!':b.sp?({alien:'👽 거대 보스 등장!',dino:'🦖 공룡 등장!',robot:'🤖 로봇 등장!',past:'⏰ 과거의 적!'}[b.sp]):'AI 플레이어 등장!',W/2+90,H/2-90,40,'#ff5a7a');txt(b.ai.name,W/2+90,H/2-48,20,'#fff',900);
     b.ai.team.forEach((c,i)=>{drawChar(ctx,c,W/2-10+i*110,H/2+40,1.2,b.t,-1);txt(c.n,W/2-10+i*110,H/2+86,13,GC[c.g])});ctx.globalAlpha=1}
   if(b.end&&b.mini){drawMiniDone()}
   else if(b.end){const k=ease(b.end.t*2);ctx.fillStyle=`rgba(0,0,0,${.6*k})`;ctx.fillRect(0,0,W,H);
@@ -3154,7 +3161,7 @@ const mmss=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%
 function evNextText(){const d=new Date();for(let i=0;i<8;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i,21,0,0);if((x.getDay()===6||x.getDay()===0)&&x>d){const h=Math.floor((x-d)/36e5),m=Math.floor((x-d)/6e4)%60;return(h>=24?Math.floor(h/24)+'일 ':'')+(h%24)+'시간 '+m+'분 뒤'}}return''}
 function updEvBanner(){zTick();const el=$('evBanner');if(!el)return;const e=evState(),vb=$('evVote');
   if(!e){el.className='evb';$('evText').textContent='🎉 주말 이벤트: 토·일 밤 9시~12시 (다음 이벤트까지 '+evNextText()+')';if(SPEED===67)SPEED=4;vb.style.display='none';return}
-  el.className='evb on';if(e.sat2){sat2Banner(e);return}spinCheck(e);satTick(e);if(e.sat){satBanner(e);return}
+  el.className='evb on';if(e.sat2){sat2Banner(e);return}if(e.sun3){sun3Tick(e);sun3Banner(e);return}spinCheck(e);satTick(e);if(e.sat){satBanner(e);return}
   if(e.sun2){sun2Tick(e);sun2Banner(e);zBan();return}
   if(e.wk&&!e.R.toast){e.R.toast=1;toast('⚡ 평일 깜짝 이벤트가 터졌어요!! (1초마다 0.005% 확률)')}
   if(e.phase==='start'){$('evText').textContent=`🎉 주말 밤 이벤트 시작! 첫 5분은 ${EVFX.money} (${mmss(e.left)} 남음)`;vb.style.display='none'}
@@ -3197,7 +3204,8 @@ const SMSG=[[8,'안녕하세요!!!'],[10.5,'이제 어드민 어뷰즈에요!!']
   [735,'이 게임은 재미없는 것 같진 않지만 접수하겠다','','hack'],[738,'해커 이벤트 시작!!','','hack'],[1330,'해커 특성 보석 1개 정도는 주마.','hgem','hack'],
   [1347,'오래걸렸죠. 하..하...'],[1500,'못했던걸 마저합시다!'],[1647,'돌림판 한 번 더 갑니다!!'],[1767,'🎉 이벤트 탭이 열렸어요!<br>돌림판을 돌려서 미니게임을 해요!'],
   [1947,'마지막으로 깬 스테이지에 특성 보석이 엄청 많이 떴어요!!'],[2105,'좀비 세상에서 살아남아라!','zgem','hack']];
-function sunState(t){const o={sun2:1,t};let R=null;if(t>=SUN.spin)R=sunRoll(0);
+function isHpTr(k){return k==='taco'||k==='ancient'}
+function sunState(t){const si=sunIdea();if(si)return sun3State(t,si);const o={sun2:1,t};let R=null;if(t>=SUN.spin)R=sunRoll(0);
   const m={money:1,luck:1,speed:1,dmg:1};let phase,left=0,cut=null;
   if(t<SUN.open){phase='open';cut='open'}
   else if(t<SUN.boost){phase=t<SUN.spin?'abuse':t<SUN.spinEnd?'spin':'boost';m.money=2;m.luck=2;m.speed=20;m.dmg=2;
@@ -3222,7 +3230,7 @@ const HACK_UNL=Date.UTC(2026,11,20,12,22,15);const hackUnl=()=>window.__hackUnl!
 function hcap(){const p=Math.max(100,Math.floor(hkStart()/40));return{n:'🧟 좀비 캡슐',cost:p,s:207,p:.22,d:.7,hack:1}}
 function hcap2(){return{n:'💻 해커 캡슐',cost:Math.max(1000,Math.floor(S.money/40)),s:HACK,p:.2,d:.7,hk2:1}} // 히든 해커부터 시작
 function zStats(){const L=luckMul();return ZCH.map((g,i)=>{const c=CH.find(c=>c.g===g),st=stat(c,1);return`<tr><td style="color:${GC[g]}">${GR[g]}</td><td>${g===212?'❤️최고의 120%':'❤️'+fmt(st.hp*10)}</td><td>${g===212?'⚔️최고의 139%':'⚔️'+fmt(st.atk)}</td><td>${i?'⬆️'+(Math.min(90,ZP[i-1]*L*100)).toFixed(1)+'%':'시작'}</td></tr>`}).join('')}
-function evSpeed(){if(zAfterOn())return 20;const e=evState();if(!e)return 1;if(e.mul)return e.mul.speed;return e.fx&&e.fx.includes('fin')?20:1}
+function evSpeed(){if(S.s3&&S.s3.fast>Date.now())return 101;if(zAfterOn())return 20;const e=evState();if(!e)return 1;if(e.mul)return e.mul.speed;return e.fx&&e.fx.includes('fin')?20:1}
 function dmgMul(){const e=evState();let m=(e&&e.fx&&e.fx.includes('dmg')?2:1)*(zBonusOn()?10:1);if(e&&e.mul)m*=e.mul.dmg;if(B&&B.slam)m*=4.444;return m}
 function sun2Tick(e){if(!e||!e.sun2)return;const k=dayKey();S.sunMsg=S.sunMsg||{};const M=S.sunMsg[k]=S.sunMsg[k]||{};let ch=false;
   for(const[tt,txt,gift,kind]of SMSG){if(e.t<tt||M[tt])continue;M[tt]=1;ch=true;
@@ -3251,7 +3259,8 @@ function codeWall(g,t,y,a){g.globalAlpha=a;g.fillStyle='#00ff41';g.font='900 18p
   g.strokeStyle='#00ff41';g.lineWidth=3;g.strokeRect(-4,y-20,W+8,104);g.globalAlpha=1}
 function drawSC(dt){const g=spinCv.getContext('2d'),s=SC;s.t+=dt;const old=ctx;ctx=g;const t=s.t;
   try{const sh=s.shk>0?(s.shk-=dt,s.shk*40):0;g.setTransform(1,0,0,1,rnd(-sh,sh),rnd(-sh,sh));
-    if(s.k==='open'||s.k==='slam'){arenaBg(g,t);const ax=W/2+170,ay=H/2+40;scSpr(g,'너를 위한 관리자',ax,ay,210);
+    if(s.k.startsWith('s3'))drawSC3(g,s,t);
+    else if(s.k==='open'||s.k==='slam'){arenaBg(g,t);const ax=W/2+170,ay=H/2+40;scSpr(g,'너를 위한 관리자',ax,ay,210);
       const T0=s.k==='open'?1.5:1,T1=s.k==='open'?4:1.4,T2=T1+.35,grow=s.k==='open'?Math.min(3.2,1+Math.max(0,t-T0)*.9):1.6;
       const ang=t<T0?.9*ease(t/T0):t<T1?.9:t<T2?.9+(-2.15-.9)*ease((t-T1)/.35):-2.15;scHam(g,ax-50,ay-60,ang,t<T1?grow:grow,'#4ade80','01');
       if(s.k==='open'&&t>T0&&t<T1)txt('망치가… 커진다…!',W/2,60,26,'#4ade80',900);
@@ -3285,7 +3294,7 @@ function drawSC(dt){const g=spinCv.getContext('2d'),s=SC;s.t+=dt;const old=ctx;c
       if(t<2.2)txt('경기장에 구멍이…?!',W/2,80,30,'#fff',900);
       if(t>2.2){g.fillStyle='#ff0000';g.globalAlpha=.18+.12*Math.sin(t*12);g.fillRect(0,0,W,H);g.globalAlpha=1;bigText('🧟 좀비 습격!!',W/2,90,64,'#84cc16','#000')}
       if(t>5)bigText('좀비 세상에서 살아남아라!',W/2,H-40,34,'#ff4d6d','#000')}
-    if(t>SCLEN[s.k]){SC=null;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);spinCv.style.display='none'}
+    if(t>SCLEN[s.k]){const cb=s.cb;if(cb)setTimeout(cb,0);SC=null;spinCv.style.pointerEvents='';g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);spinCv.style.display='none'}
   }finally{ctx=old}}
 /* ---------- 돌림판 '관리자 망치 습격': 싸우는 중에 관리자가 들어와서 67% 확률로 쾅! (대미지 4.444배) ---------- */
 function admHamOn(){const e=evState();return!!e&&e.sun2&&(e.phase==='spin'||e.phase==='spin2')&&e.spinAge>=5&&e.R&&e.R.kind==='hammer'}
@@ -3298,7 +3307,7 @@ function drawAdmHam(dt){const a=B.ah;if(!a||a.done)return;a.t+=dt;const t=a.t;ct
   if(t>4)a.done=1;ctx.restore()}
 
 function luckMul(){const z=(zBonusOn()?20:1)*(zAfterOn()?2:1),e=evState();if(!e)return z;if(e.mul)return e.mul.luck*z;return(e.fx.includes('luck')?2:1)*z}
-function moneyMul(){const e=evState();if(!e)return 1;if(e.mul)return e.mul.money;return e.fx.includes('money')?2:1}
+function moneyMul(){const p=S.s3&&S.s3.m10>Date.now()?10:1,e=evState();if(!e)return p;if(e.mul)return e.mul.money*p;return(e.fx.includes('money')?2:1)*p}
 const sunOn=()=>false;
 /* 돌림판 화면 (모든 사람 똑같은 결과) */
 let SPIN=null;const spinCv=document.createElement('canvas');spinCv.id='spinCv';spinCv.width=W;spinCv.height=H;document.body.appendChild(spinCv);
@@ -3336,7 +3345,7 @@ const TRS={silver:{n:'실버',e:'🥈',col:'#cbd5e1'},gold:{n:'골드',e:'🥇',
 const GEMTR=[['silver',1.5,36.7],['gold',2,20],['dia',3,15],['emer',5,12.5],['ruby',7.77,10],['rainbow',10,5],['adm',100,.1],['taco',1.5,25]];
 // 특성 이벤트에서 붙는 특성
 const EVTR={silver:['silver',1.5,.367],gold:['gold',2,.2],taco:['taco',2,.15]};
-const trTxt=t=>t?`${TRS[t.k].e} ${TRS[t.k].n}(${t.k==='taco'?'체력':'공격'} ×${t.m})`:'';
+const trTxt=t=>t?`${TRS[t.k].e} ${TRS[t.k].n}(${isHpTr(t.k)?'체력':'공격'} ×${t.m})`:'';
 function giveTr(n,k,m){const o=S.own[n];if(!o||BY[n]?.adm)return null;const t={k,m};const old=o.tr;if(!old||m>old.m){o.tr=t;return{t,kept:false}}return{t,kept:true,old}}
 function rollGemTr(){const L=hackUnl()?[...GEMTR,['hacker',44.444,4.4]]:GEMTR;const tot=L.reduce((a,x)=>a+x[2],0);let r=Math.random()*tot;for(const x of L){if((r-=x[2])<0)return x}return L[0]} // 해커 이벤트가 끝나면 해커 특성(×44.444)도 보석에서 나옴
 const SATV={};
@@ -3361,7 +3370,7 @@ const tapsOf=g=>TAPS[g]*(evFx('fin')?2:1);
 let GEMARM=false;
 /* 서버 메시지 */
 const srvEl=document.createElement('div');srvEl.id='srvMsg';document.body.appendChild(srvEl);
-function srvMsg(s,ms=6000,k=''){const d=document.createElement('div');d.className='srv '+k;d.innerHTML='<small>'+(k==='hack'?'💻 해커 메시지':k==='glitch'?'📢 서버 메시...ㅣ':'📢 서버 메시지')+'</small>'+s;srvEl.appendChild(d);snd(520,.2,'triangle',.07,1.6);setTimeout(()=>d.remove(),ms)}
+function srvMsg(s,ms=6000,k=''){const d=document.createElement('div');d.className='srv '+k;d.innerHTML='<small>'+(k==='alien'?'👽 외계인 메시지':k==='hack'?'💻 해커 메시지':k==='glitch'?'📢 서버 메시...ㅣ':'📢 서버 메시지')+'</small>'+s;srvEl.appendChild(d);snd(520,.2,'triangle',.07,1.6);setTimeout(()=>d.remove(),ms)}
 function satTick(e){if(!e||!e.sat)return;const k=dayKey();S.satMsg=S.satMsg||{};const M=S.satMsg[k]=S.satMsg[k]||{};
   if(e.phase==='ham'&&!HAM&&e.age<5&&!M['ham'+e.n]){M['ham'+e.n]=1;save();HAM={...e,t:e.age};spinCv.style.display='block'}
   if(e.phase==='fin'&&!M.fin){M.fin=1;S.gems=(S.gems|0)+5;save();srvMsg('관리자: 이제 본격적으로 갑시다!');setTimeout(()=>srvMsg('관리자가 특성 보석을 5개 지급하였습니다'),2500);setTimeout(()=>srvMsg('🍀 행운 2배 · 👆 터치 2배 · ⚡ 전투 20배속! (2분)'),5000);render()}
@@ -3526,6 +3535,124 @@ function sat2Banner(e){const T=$('evText'),vb=$('evVote');vb.style.display='none
   else if(e.phase==='trait'){const tt=TRS[e.trk],x=TRV[e.trk];T.textContent=`${tt.e} ${tt.n} 특성 이벤트! 캡슐에서 나온 캐릭터에 ${Math.round(x[2]*1000)/10}% 확률로 ${tt.n} 특성 (${e.trk==='taco'?'체력':'공격'} ×${x[1]})${L}`}
   else if(e.phase==='after')T.textContent=`🎁 마무리 보너스! ${e.mul.luck>1?'🍀 행운 '+e.mul.luck+'배':''}${e.mul.speed>1?'⚡ '+e.mul.speed+'배속':''}${L}`;
   else T.textContent=`🌙 토요일 ${nm} 끝! 일요일을 기대하세요`}
+
+/* ================= 일요일 새 이벤트 3종 (12/27 외계인 침공, 1/3 시간 여행, 1/10 관리자 vs 해커) ================= */
+const SUN3_DAYS={'2026-12-27':1,'2027-1-3':2,'2027-1-10':3};
+const sunIdea=()=>window.__sunIdea||SUN3_DAYS[dayKey()]||0;
+Object.assign(TRS,{alien:{n:'외계인',e:'👽',col:'#a3e635'},ancient:{n:'고대',e:'🦴',col:'#d6a35c'}});
+Object.assign(SPRD,{'외계인 대장':SPRD['고룡 외계인']||SPRD['촉수 외계인'],'관리자 기사단장':SPRD['🛠️ 관리자'],'해커 사령관':SPRD['해커']});
+const ALIEN={n:'외계인 대장',src:'상자',g:ADM.g,e:'👽',col:'#a3e635',ult:'UFO 빔',ut:'beam',role:'r',i:CH.length+20,f:1,boss:1};BY[ALIEN.n]=ALIEN;
+const DINOS=[['티라노','🦖','#65a30d','m'],['브라키오','🦕','#16a34a','m'],['프테라','🦅','#a16207','r']].map(([n,e,col,role],k)=>{const c={n,src:'오리지널',g:ADM.g,e,col,ult:'',ut:'multi',role,i:CH.length+21+k,f:1,sp3:1};BY[n]=c;EMO[n]=e;return c});
+const ROBOTS=[['로봇 병사','🤖','#94a3b8','r'],['로봇 탱크','🦾','#64748b','m'],['로봇 드론','🛸','#38bdf8','r']].map(([n,e,col,role],k)=>{const c={n,src:'오리지널',g:ADM.g,e,col,ult:'',ut:'multi',role,i:CH.length+24+k,f:1,sp3:1};BY[n]=c;EMO[n]=e;return c});
+/* 팀 전용 히든 캐릭터 (관리자 등급) */
+const TEAMC={admin:{n:'관리자 기사단장',src:'오리지널',g:ADM.g,e:'🛡️',col:'#22c55e',ult:'정의의 망치',ut:'nova',role:'m',i:CH.length+27,f:1,teamc:1},
+  hacker:{n:'해커 사령관',src:'오리지널',g:ADM.g,e:'💻',col:'#ff1a4d',ult:'서버 폭파',ut:'execute',role:'r',i:CH.length+28,f:1,teamc:1}};
+BY[TEAMC.admin.n]=TEAMC.admin;BY[TEAMC.hacker.n]=TEAMC.hacker;
+function sun3State(t,k){const o={sun3:1,idea:k,t},m={money:1,luck:1,speed:1,dmg:1};const R=(ph,left,ex)=>({...o,phase:ph,fx:[],mul:m,left,...(ex||{})});
+  if(k===1){ // 👽 외계인 침공
+    if(t<10)return R('ufo',0,{cut:'ufo'});
+    if(t<610)return R('boss',610-t);
+    if(t<2410){m.luck=3;return R('friend',2410-t)}
+    return R('done',0)}
+  if(k===2){ // ⏰ 시간 여행
+    if(t<8)return R('clock',0,{cut:'clock'});
+    if(t<608)return R('past',608-t);
+    if(t<908)return R('dino',908-t);
+    if(t<1208)return R('robot',1208-t);
+    if(t<1388){m.money=2;m.luck=2;m.speed=20;m.dmg=2;return R('chaos',1388-t)}
+    return R('done',0)}
+  // 👑 관리자 vs 해커
+  if(t<10)return R('revenge',0,{cut:'revenge'});
+  if(t<70)return R('team',70-t);
+  if(t<670)return R('war',670-t,{p:(t-70)/600});
+  if(t<680)return R('finale',0,{cut:'finale'});
+  return R('done',0)}
+/* ---- 개인 상태 ---- */
+function s3(){const k=dayKey();if(!S.s3||S.s3.d!==k)S.s3={d:k,M:{},abd:null,tt:1,parts:0,fast:0,team:'',wins:0,res:'',m10:0};return S.s3}
+const abdOn=n=>{const z=S.s3;return!!z&&z.abd&&z.abd.n===n&&z.abd.until>Date.now()};
+function alienStats(){const k=dayKey();if(!S.alB||S.alB.d!==k){const m=myBest(true);S.alB={d:k,hp:Math.max(1e4,m.bh)*5,atk:Math.max(100,m.ba)*5};save()}return S.alB} // 한 번 정해지면 그날은 안 바뀜
+function teamScores(p){const z=s3();const ai=Math.floor(520000*p+rnd(0,3000)*(p>0&&p<1)),me=Math.floor(420000*p+z.wins*15000);return z.team==='hacker'?{a:ai,h:me}:{a:me,h:ai}}
+function sun3Tick(e){const z=s3(),M=z.M;let ch=false;const msg=(key,txt,kind)=>{if(M[key])return;M[key]=1;ch=true;srvMsg(txt,6500,kind||'')};
+  if(e.cut&&!SC&&!M['c_'+e.cut]){M['c_'+e.cut]=1;ch=true;SC={k:'s3'+e.cut,t:Math.max(0,e.t-({ufo:0,clock:0,revenge:0,finale:670}[e.cut]||0))};spinCv.style.display='block'}
+  if(e.idea===1){
+    if(e.t>=10&&!M.abd){M.abd=1;ch=true;const eq=S.eq.filter(n=>n&&BY[n]&&!BY[n].adm);srvMsg('이 게임의 캐릭터들을 납치하겠다!',6500,'alien');
+      if(eq.length){const n=eq[Math.floor(Math.random()*eq.length)];z.abd={n,until:Date.now()+300000};setTimeout(()=>toast(`👽 ${n}이(가) 납치됐어요! (5분 뒤 돌아와요 · 외계인 토큰 2개로 바로 구출)`),1500)}}
+    if(e.t>=12)msg('a2','관리자: 외계인 보스를 물리치고 👽 외계인 토큰을 모아요! (스테이지 탭)');
+    if(e.t>=610)msg('fr','관리자: 외계인을 친구로 만들었어요! 30분 동안 🍀 행운 3배!')}
+  if(e.idea===2){
+    if(e.t>=8)msg('p0','관리자: 과거로 갑니다! ⏰ 1스테이지부터 다시, 대신 보상 100배! (스테이지 탭)');
+    if(e.t>=608)msg('p1','🦖 공룡 시대! 공룡을 이기면 🦴 화석 보석 (고대 특성: 체력 ×2~20)');
+    if(e.t>=908)msg('p2','🤖 미래 시대! 로봇을 이기면 ⚙️ 미래 부품 (5개면 101배속 10분)');
+    if(e.t>=1208)msg('p3','관리자: 시간이 고장 났어요!! 모든 효과가 한꺼번에 켜져요!')}
+  if(e.idea===3){
+    if(e.t>=3)msg('r0','밴당한 거… 복수하러 왔다','hack');
+    if(e.t>=10)msg('r1','⚔️ 팀을 골라요! 🟢 관리자 팀 vs 🔴 해커 팀 (1분)');
+    if(e.t>=70){if(!z.team){z.team='admin';ch=true}msg('r2',`팀 대결 시작! 스테이지를 깰 때마다 우리 팀(${z.team==='admin'?'🟢 관리자':'🔴 해커'}) 점수가 올라요 (10분)`)}
+    if(e.t>=670&&!z.res){const sc=teamScores(1);z.res=(sc.a>=sc.h?'admin':'hacker')===z.team?'win':'lose';ch=true}
+    if(e.t>=680&&z.res&&!M.rw){M.rw=1;ch=true;
+      if(z.res==='win'){const c=TEAMC[z.team];S.own[c.n]=S.own[c.n]||{lv:1,cnt:0};S.own[c.n].cnt++;z.m10=Date.now()+1800000;srvMsg(`🏆 ${z.team==='admin'?'🟢 관리자':'🔴 해커'} 팀 승리! 💰 돈 10배 30분 + 팀 전용 히든 캐릭터 ${c.n}!`,9000);render()}
+      else{S.gems=(S.gems|0)+5;srvMsg('😢 우리 팀이 졌어요… 위로 보상 💎 특성 보석 5개',8000);render()}}}
+  if(ch)save()}
+function sun3Banner(e){const T=$('evText'),vb=$('evVote');vb.style.display='none';const L=e.left?` (${mmss(e.left)} 남음)`:'';const z=s3();
+  if(e.idea===1){T.textContent={ufo:'🛸 하늘에 UFO가…!',boss:`👽 외계인 침공! 스테이지 탭에서 거대 외계인 보스를 물리치면 👽 토큰 3개 (내 토큰 ${S.alTok|0}개)${L}`,friend:`👽 외계인이 친구가 됐어요! 🍀 행운 3배${L}`,done:'🌙 외계인 침공 끝!'}[e.phase]}
+  else if(e.idea===2){T.textContent={clock:'⏰ 시간이 거꾸로…!',past:`⏰ 과거 모드! 스테이지 탭에서 1스테이지부터 (보상 100배) · 지금 ${z.tt}스테이지${L}`,dino:`🦖 공룡 시대! 공룡을 이기면 🦴 화석 보석${L}`,robot:`🤖 미래 시대! 로봇을 이기면 ⚙️ 미래 부품 (${z.parts}/5)${L}`,chaos:`💥 시간이 고장 났어요!! 💰 돈 2배 · 🍀 행운 2배 · ⚡ 20배속 · ⚔️ 대미지 2배${L}`,done:'🌙 시간 여행 끝! 원래 시간으로 돌아왔어요'}[e.phase]}
+  else{if(e.phase==='team'){T.textContent=`⚔️ 팀을 골라요!${L}`;vb.style.display='flex';const P=[['a','admin','🟢 관리자 팀'],['b','hacker','🔴 해커 팀']];
+      for(const[sd,tm,nm]of P){const b=$('evV'+sd);b.textContent=nm+(z.team===tm?' ✔ 내 팀':'');b.className=z.team===tm?'mine lead':'';b.disabled=!!z.team;b.onclick=()=>{if(!z.team){z.team=tm;save();snd(800,.15,'triangle',.06,1.5);updEvBanner()}}}}
+    else if(e.phase==='war'){const sc=teamScores(e.p);T.textContent=`⚔️ 팀 대결! 🟢 관리자 ${sc.a.toLocaleString()} vs 🔴 해커 ${sc.h.toLocaleString()} · 내가 깬 판 ${z.wins}판${L}`}
+    else T.textContent={revenge:'💻 해커가 돌아왔다…!',finale:'🔨 결전의 망치!',done:z.res==='win'?`🏆 우리 팀 승리!${z.m10>Date.now()?` 💰 돈 10배 (${mmss(Math.ceil((z.m10-Date.now())/1000))} 남음)`:''}`:z.res==='lose'?'😢 우리 팀이 졌어요… 다음엔 꼭!':'🌙 관리자 vs 해커 끝!'}[e.phase]}}
+/* ---- 스테이지 탭 카드 ---- */
+function sun3Card(sw){const e=evState();if(!e||!e.sun3)return;const z=s3(),d=document.createElement('div');d.className='zcard s3card';let h='',acts=[];
+  if(e.idea===1){const st=alienStats();h=`<div class="zt"><b>👽 거대 외계인 보스</b><small>체력 ❤️ ${fmt(st.hp)} · 공격 ⚔️ ${fmt(st.atk)} (내 최고 캐릭터의 5배 · 오늘은 안 바뀜)</small><small>이기면 👽 외계인 토큰 3개</small></div>`;
+    if(e.phase==='boss')acts.push(['👽 보스 도전',()=>alienIntro()]);
+    h+=`<div class="ztok">👽 외계인 토큰 <b>${S.alTok|0}</b>개${z.abd&&z.abd.until>Date.now()?` · 🆘 ${z.abd.n} 납치됨 (${mmss(Math.ceil((z.abd.until-Date.now())/1000))})`:''}</div><div class="zshop"></div>`}
+  else if(e.idea===2){const m=myBest(true);
+    if(['past','dino','robot','chaos'].includes(e.phase)){h+=`<div class="zt"><b>⏰ 과거 모드 · ${z.tt}스테이지</b><small>1스테이지부터 다시! 이기면 보상 100배 · 이벤트가 끝나면 원래 기록 그대로예요</small></div>`;acts.push(['⏰ 과거 스테이지 도전',()=>spBattle('past')])}
+    if(e.phase==='dino'){h+=`<div class="zt"><b>🦖 공룡 시대</b><small>🦖 티라노(근접) · 🦕 브라키오(근접) · 🦅 프테라(원거리) — 각각 ❤️ ${fmt(m.bh*.5)} · ⚔️ ${fmt(m.ba*.5)} (내 최고의 50%)</small><small>이기면 🦴 화석 보석 1개 (고대 특성: 체력 ×2~20 랜덤)</small></div>`;acts.push(['🦖 공룡과 싸우기',()=>spBattle('dino')])}
+    if(e.phase==='robot'){h+=`<div class="zt"><b>🤖 미래 시대</b><small>🤖 로봇 병사(원거리) · 🦾 로봇 탱크(근접) · 🛸 로봇 드론(원거리) — 각각 ❤️ ${fmt(m.bh*.7)} · ⚔️ ${fmt(m.ba*.7)} (내 최고의 70%)</small><small>이기면 ⚙️ 미래 부품 1개 · 5개면 ⚡ 101배속 10분 (지금 ${z.parts}/5)</small></div>`;acts.push(['🤖 로봇과 싸우기',()=>spBattle('robot')])}}
+  else if(e.phase==='war'){const sc=teamScores(e.p),tot=sc.a+sc.h||1;h=`<div class="zt"><b>⚔️ 팀 대결 · 내 팀 ${z.team==='admin'?'🟢 관리자':'🔴 해커'}</b><small>아무 스테이지나 깨면 우리 팀 점수 +15,000 (상대 팀은 AI예요)</small></div><div class="tug"><i style="width:${sc.a/tot*100}%"></i></div><small>🟢 ${sc.a.toLocaleString()} · 🔴 ${sc.h.toLocaleString()}</small>`}
+  if(!h)return;d.innerHTML=h;for(const[t,f]of acts){const b=document.createElement('button');b.className='zgo';b.textContent=t;b.onclick=f;d.appendChild(b)}
+  const sh=d.querySelector('.zshop');if(sh)ALSHOP.forEach((it,i)=>{const b=document.createElement('button');b.className='zt'+it.t;b.textContent=`${it.n} (👽${it.c})`;b.disabled=(S.alTok|0)<it.c||!it.ok();b.onclick=()=>alBuy(i);sh.appendChild(b)});
+  sw.prepend(d)}
+const ALSHOP=[{t:1,c:2,n:'🆘 납치된 캐릭터 바로 구출',ok:()=>{const z=s3();return!!(z.abd&&z.abd.until>Date.now())},f:()=>{s3().abd=null;toast('🆘 구출 성공!')}},
+  {t:2,c:3,n:'👽 외계인 특성 보석 (공격 ×77)',ok:()=>true,f:()=>{S.agems=(S.agems|0)+1;toast('👽 외계인 특성 보석! 뽑기 탭에서 설치해요')}},
+  {t:3,c:5,n:'👽 외계인 캡슐 (외계인 캐릭터 + 외계인 특성 확정)',ok:()=>true,f:()=>{const pool=CH.filter(c=>c.src==='상자'||c.src==='아레나'),c=pool[Math.floor(Math.random()*pool.length)];S.own[c.n]=S.own[c.n]||{lv:0,cnt:0};S.own[c.n].lv++;S.own[c.n].cnt++;giveTr(c.n,'alien',77);srvMsg(`👽 외계인 캡슐: ${c.n} + 외계인 특성 (공격 ×77)!`)}}];
+function alBuy(i){const it=ALSHOP[i];if(!it||!it.ok())return;if((S.alTok|0)<it.c){toast('👽 외계인 토큰이 부족해요');return}S.alTok-=it.c;it.f();save();snd(880,.15,'triangle',.06,1.4);render()}
+/* ---- 특별 전투 ---- */
+function spBattle(kind){const z=s3();if(kind==='past'){startBattle(z.tt);B.sp='past';B.ai={...B.ai,name:'⏰ 과거의 '+B.ai.name};return}
+  startBattle(Math.max(1,S.best|0));const b=B;b.sp=kind;b.U=b.U.filter(u=>u.side==='A');const m=myBest(true),H=Math.max(1e4,m.bh),A=Math.max(100,m.ba);
+  if(kind==='alien'){const st=alienStats(),u=mkUnit(ALIEN,'B',760,(AY0+AY1)/2+20,1,1);u.hp=u.max=st.hp;u.atk=st.atk;u.big=3.2;u.face=-1;u.cd+=1;b.U.push(u);b.boss=u;b.ai={...b.ai,name:'👽 거대 외계인 대장',team:[ALIEN],g:ADM.g}}
+  else{const L=kind==='dino'?DINOS:ROBOTS,r=kind==='dino'?.5:.7;L.forEach((c,i)=>{const u=mkUnit(c,'B',820,120+i*120,1,1,i);u.hp=u.max=H*r;u.atk=A*r;u.face=-1;u.cd+=.6;b.U.push(u)});b.ai={...b.ai,name:kind==='dino'?'🦖 공룡 무리':'🤖 로봇 군단',team:L,g:ADM.g}}}
+function spWin(b){const z=s3();
+  if(b.sp==='alien'){S.alTok=(S.alTok|0)+3;toast('👽 외계인 보스 격파! 외계인 토큰 +3')}
+  else if(b.sp==='dino'){S.fgems=(S.fgems|0)+1;toast('🦴 화석 보석 +1 (뽑기 탭에서 설치)')}
+  else if(b.sp==='robot'){z.parts++;if(z.parts>=5){z.parts-=5;z.fast=Date.now()+600000;srvMsg('⚙️ 미래 부품 5개! ⚡ 101배속 10분!')}else toast(`⚙️ 미래 부품 ${z.parts}/5`)}
+  else if(b.sp==='past'){const extra=reward(b.k)*moneyMul()*99;S.money+=extra;b.end.r+=extra;z.tt++}
+  save()}
+function alienIntro(){if(SC)return;SC={k:'s3apage',t:0,cb:()=>spBattle('alien')};spinCv.style.display='block';spinCv.style.pointerEvents='auto'}
+spinCv.addEventListener('pointerdown',()=>{if(SC&&SC.k==='s3apage')SC.t=Math.min(SCLEN.s3apage+.01,(Math.floor(SC.t/2.6)+1)*2.6)}); // 터치하면 다음 페이지
+Object.assign(SCLEN,{s3ufo:10,s3clock:8,s3revenge:10,s3finale:10,s3apage:7.8});
+function drawSC3(g,s,t){
+  if(s.k==='s3ufo'){g.fillStyle='#050816';g.fillRect(-60,-60,W+120,H+120);for(let i=0;i<60;i++){g.fillStyle='#fff8';g.fillRect((i*137)%W,(i*71)%H*.6,2,2)}
+    const n=Math.min(24,Math.floor(t*4));for(let i=0;i<n;i++){const x=(i*97+t*40*(i%3+1))%(W+200)-100,y=40+(i*53)%220+Math.sin(t*3+i)*8,sc=.6+(i%4)*.25;g.save();g.translate(x,y);g.scale(sc,sc);
+      g.fillStyle='#94a3b8';g.beginPath();g.ellipse(0,0,46,14,0,0,PI2);g.fill();g.fillStyle='#a3e635aa';g.beginPath();g.ellipse(0,-10,20,14,0,Math.PI,0);g.fill();g.fillStyle='#a3e63533';g.beginPath();g.moveTo(-20,10);g.lineTo(20,10);g.lineTo(40,140);g.lineTo(-40,140);g.fill();g.restore()}
+    if(t>3)bigText('📢 서버메시...👽👽👽',W/2+rnd(-4,4),H-120,40,'#a3e635','#000');if(t>6)bigText('👽 외계인 침공!!',W/2,H-60,54,'#fff','#000')}
+  else if(s.k==='s3apage'){const p=Math.min(2,Math.floor(t/2.6)),lt=t-p*2.6;g.fillStyle='#03060f';g.fillRect(-60,-60,W+120,H+120);
+    g.fillStyle='#fff';g.globalAlpha=Math.min(1,lt*2);
+    if(p===0){g.fillStyle='#111827';g.fillRect(0,0,W,H);g.fillStyle='#e2e8f0';g.beginPath();g.ellipse(W/2,160,260+lt*40,70,0,0,PI2);g.fill();g.fillStyle='#a3e63599';g.beginPath();g.moveTo(W/2-120,200);g.lineTo(W/2+120,200);g.lineTo(W/2+260,H);g.lineTo(W/2-260,H);g.fill();txt('1 / 3',W-60,40,16,'#888',900);bigText('하늘이 갈라지고… 거대한 UFO가 내려온다',W/2,H-60,30,'#fff','#000')}
+    else if(p===1){const im=SPIMG['외계인 대장'];if(im&&im.complete){const h=360*Math.min(1,.6+lt*.3),w=h*im.naturalWidth/im.naturalHeight;g.drawImage(im,W/2-w/2,H/2-h/2-20,w,h)}txt('2 / 3',W-60,40,16,'#888',900);bigText('거대 외계인 대장이 나타났다!',W/2,H-60,34,'#a3e635','#000')}
+    else{const st=alienStats();txt('3 / 3',W-60,40,16,'#888',900);bigText('👽 거대 외계인 대장',W/2,150,52,'#a3e635','#000');txt(`❤️ ${fmt(st.hp)}   ⚔️ ${fmt(st.atk)}`,W/2,240,30,'#fff',900);txt('내 최고 캐릭터의 5배 · 오늘은 안 바뀌어요',W/2,290,20,'#bbb',700);bigText('전투 시작!',W/2,H-80,48,'#ffd23f','#000')}
+    g.globalAlpha=1}
+  else if(s.k==='s3clock'){g.fillStyle='#0b0b1e';g.fillRect(-60,-60,W+120,H+120);g.save();g.translate(W/2,H/2);g.rotate(-t*2);g.strokeStyle='#ffd23f';g.lineWidth=8;g.beginPath();g.arc(0,0,150,0,PI2);g.stroke();
+    for(let i=0;i<12;i++){g.rotate(PI2/12);g.fillStyle='#ffd23f';g.fillRect(-3,-140,6,20)}g.restore();g.save();g.translate(W/2,H/2);g.rotate(-t*9);g.fillStyle='#fff';g.fillRect(-4,-120,8,120);g.restore();
+    const im=SPIMG['너를 위한 관리자'];if(im&&im.complete){const h=170,w=h*im.naturalWidth/im.naturalHeight;g.drawImage(im,W/2+190,H/2-60,w,h)}
+    if(t>3)bigText('관리자: 과거로 갑니다!',W/2,H-60,40,'#ffd23f','#000')}
+  else if(s.k==='s3revenge'){arenaBg(g,t);codeWall(g,t,60,.3);scSpr(g,'해커',W/2,H/2+20,260,Math.min(1,t/2));if(t>2&&t<2.6){g.fillStyle='#ff004d55';g.fillRect(0,0,W,H)}
+    if(t>3)bigText('"밴당한 거… 복수하러 왔다"',W/2,H-60,36,'#ff4d6d','#000')}
+  else if(s.k==='s3finale'){const z=s3(),aw=teamScores(1),wa=aw.a>=aw.h;arenaBg(g,t);
+    const wn=wa?'너를 위한 관리자':'해커',ln=wa?'해커':'너를 위한 관리자';scSpr(g,wn,W/2+160,H/2+30,230);if(t<4.2)scSpr(g,ln,W/2-160,H/2+30,230,t>3.9?Math.max(0,1-(t-3.9)*3):1);
+    const ang=t<1.5?.9*ease(t/1.5):t<3.6?.9:t<3.9?.9+(-2.15-.9)*ease((t-3.6)/.3):-2.15;scHam(g,W/2+110,H/2-40,ang,2.2,wa?'#4ade80':'#ff1a4d',wa?'01':'DEL');
+    if(t>=3.9&&!s.hit){s.hit=1;s.shk=.7;snd(80,.6,'sawtooth',.12,.3)}if(t>=3.9&&t<4.4){g.fillStyle='#fff';g.globalAlpha=Math.max(0,.9-(t-3.9)*2);g.fillRect(0,0,W,H);g.globalAlpha=1}
+    if(t>4)bigText(wa?'🟢 관리자 팀 승리!':'🔴 해커 팀 승리!',W/2,100,54,wa?'#4ade80':'#ff4d6d','#000');if(t>5)txt(z.team?(z.res==='win'?'우리 팀이 이겼어요! 🏆':'우리 팀이 졌어요… 😢'):'',W/2,170,26,'#fff',900)}}
 
 setInterval(updEvBanner,1000);
 /* 🔑 숫자 비밀번호를 넣으면 아이디어 제공자를 얻어요 */
