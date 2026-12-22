@@ -3011,7 +3011,7 @@ function drawBat(dt){
   txt(b.mini?b.mini.title+(b.mini.i===4?` · ${Math.max(0,10-b.t).toFixed(1)}초 남음`:` · 남은 사람 ${b.U.filter(u=>u.hp>0&&!u.minion).length}명`):b.pvp?`상대: 👤 ${b.ai.name}의 팀`:`상대: 🤖 ${b.ai.name} (${GR[b.ai.g]} 3명${b.k===1?', 2배 약화':''})`,W/2-30,24,15,'#fff');
   if(!b.mini)drawAI(ctx,b.ai.o,W-30,AY1-20,.75,b.t);
   if(b.intro>0){const k=Math.min(1,(1.8-b.intro)*3,b.intro*3);ctx.globalAlpha=k;ctx.fillStyle='#000b';ctx.fillRect(0,H/2-140,W,240);
-    drawAI(ctx,b.ai.o,W/2-260,H/2+10,2.4,b.t);bigText(b.pvp?'친구 등장!':b.sp?({alien:'👽 거대 보스 등장!',dino:'🦖 공룡 등장!',robot:'🤖 로봇 등장!',past:'⏰ 과거의 적!'}[b.sp]):'AI 플레이어 등장!',W/2+90,H/2-90,40,'#ff5a7a');txt(b.ai.name,W/2+90,H/2-48,20,'#fff',900);
+    drawAI(ctx,b.ai.o,W/2-260,H/2+10,2.4,b.t);bigText(b.pvp?'친구 등장!':b.sp?({alien:'👽 거대 보스 등장!',dino:'🦖 거대 공룡 등장!',robot:'🤖 로봇 등장!',past:'⏰ 과거의 적!'}[b.sp]):'AI 플레이어 등장!',W/2+90,H/2-90,40,'#ff5a7a');txt(b.ai.name,W/2+90,H/2-48,20,'#fff',900);
     b.ai.team.forEach((c,i)=>{drawChar(ctx,c,W/2-10+i*110,H/2+40,1.2,b.t,-1);txt(c.n,W/2-10+i*110,H/2+86,13,GC[c.g])});ctx.globalAlpha=1}
   if(b.end&&b.mini){drawMiniDone()}
   else if(b.end){const k=ease(b.end.t*2);ctx.fillStyle=`rgba(0,0,0,${.6*k})`;ctx.fillRect(0,0,W,H);
@@ -3607,7 +3607,7 @@ function sun3Card(sw){const e=evState();if(!e||!e.sun3)return;const z=s3(),d=doc
     h+=`<div class="ztok">👽 외계인 토큰 <b>${S.alTok|0}</b>개${z.abd&&z.abd.until>Date.now()?` · 🆘 ${z.abd.n} 납치됨 (${mmss(Math.ceil((z.abd.until-Date.now())/1000))})`:''}</div><div class="zshop"></div>`}
   else if(e.idea===2){const m=myBest(true);
     if(['past','dino','robot','chaos'].includes(e.phase)){h+=`<div class="zt"><b>⏰ 과거 모드 · ${z.tt}스테이지</b><small>1스테이지부터 다시! 이기면 보상 100배 · 이벤트가 끝나면 원래 기록 그대로예요</small></div>`;acts.push(['⏰ 과거 스테이지 도전',()=>spBattle('past')])}
-    if(e.phase==='dino'){h+=`<div class="zt"><b>🦖 공룡 시대</b><small>🦖 티라노(근접) · 🦕 브라키오(근접) · 🦅 프테라(원거리) — 각각 ❤️ ${fmt(m.bh*.5)} · ⚔️ ${fmt(m.ba*.5)} (내 최고의 50%)</small><small>이기면 🦴 화석 보석 1개 (고대 특성: 체력 ×2~20 랜덤)</small></div>`;acts.push(['🦖 공룡과 싸우기',()=>spBattle('dino')])}
+    if(e.phase==='dino'){h+=`<div class="zt"><b>🦖 공룡 시대</b><small>🦖 거대 티라노 1마리 (보스 체력바) — ❤️ ${fmt(m.bh*1.5)} (내 최고의 150%) · ⚔️ ${fmt(m.ba*.5)} (내 최고의 50%)</small><small>이기면 🦴 화석 보석 1개 (고대 특성: 체력 ×2~20 랜덤)</small></div>`;acts.push(['🦖 공룡과 싸우기',()=>spBattle('dino')])}
     if(e.phase==='robot'){h+=`<div class="zt"><b>🤖 미래 시대</b><small>🤖 로봇 병사(원거리) · 🦾 로봇 탱크(근접) · 🛸 로봇 드론(원거리) — 각각 ❤️ ${fmt(m.bh*.7)} · ⚔️ ${fmt(m.ba*.7)} (내 최고의 70%)</small><small>이기면 ⚙️ 미래 부품 1개 · 5개면 ⚡ 101배속 10분 (지금 ${z.parts}/5)</small></div>`;acts.push(['🤖 로봇과 싸우기',()=>spBattle('robot')])}}
   else if(e.phase==='war'){const sc=teamScores(e.p),tot=sc.a+sc.h||1;h=`<div class="zt"><b>⚔️ 팀 대결 · 내 팀 ${z.team==='admin'?'🟢 관리자':'🔴 해커'}</b><small>아무 스테이지나 깨면 우리 팀 점수 +15,000 (상대 팀은 AI예요)</small></div><div class="tug"><i style="width:${sc.a/tot*100}%"></i></div><small>🟢 ${sc.a.toLocaleString()} · 🔴 ${sc.h.toLocaleString()}</small>`}
   if(!h)return;d.innerHTML=h;for(const[t,f]of acts){const b=document.createElement('button');b.className='zgo';b.textContent=t;b.onclick=f;d.appendChild(b)}
@@ -3620,7 +3620,8 @@ function alBuy(i){const it=ALSHOP[i];if(!it||!it.ok())return;if((S.alTok|0)<it.c
 /* ---- 특별 전투 ---- */
 function spBattle(kind){const z=s3();if(kind==='past'){startBattle(z.tt);B.sp='past';B.ai={...B.ai,name:'⏰ 과거의 '+B.ai.name};return}
   startBattle(Math.max(1,S.best|0));const b=B;b.sp=kind;b.U=b.U.filter(u=>u.side==='A');const m=myBest(true),H=Math.max(1e4,m.bh),A=Math.max(100,m.ba);
-  if(kind==='alien'){const st=alienStats(),u=mkUnit(ALIEN,'B',760,(AY0+AY1)/2+20,1,1);u.hp=u.max=st.hp;u.atk=st.atk;u.big=3.2;u.face=-1;u.cd+=1;b.U.push(u);b.boss=u;b.ai={...b.ai,name:'👽 거대 외계인 대장',team:[ALIEN],g:ADM.g}}
+  if(kind==='alien'){const st=alienStats(),u=mkUnit(ALIEN,'B',760,(AY0+AY1)/2+20,1,1);u.hp=u.max=st.hp;u.atk=st.atk;u.big=4;u.face=-1;u.cd+=1;b.U.push(u);b.boss=u;b.ai={...b.ai,name:'👽 거대 외계인 대장',team:[ALIEN],g:ADM.g}}
+  else if(kind==='dino'){const u=mkUnit(DINOS[0],'B',760,(AY0+AY1)/2+20,1,1);u.hp=u.max=H*1.5;u.atk=A*.5;u.big=4;u.face=-1;u.cd+=.6;b.U.push(u);b.boss=u;b.ai={...b.ai,name:'🦖 거대 티라노',team:[DINOS[0]],g:ADM.g}}
   else{const L=kind==='dino'?DINOS:ROBOTS,r=kind==='dino'?.5:.7;L.forEach((c,i)=>{const u=mkUnit(c,'B',820,120+i*120,1,1,i);u.hp=u.max=H*r;u.atk=A*r;u.face=-1;u.cd+=.6;b.U.push(u)});b.ai={...b.ai,name:kind==='dino'?'🦖 공룡 무리':'🤖 로봇 군단',team:L,g:ADM.g}}}
 function spWin(b){const z=s3();
   if(b.sp==='alien'){S.alTok=(S.alTok|0)+3;toast('👽 외계인 보스 격파! 외계인 토큰 +3')}
