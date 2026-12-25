@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>무지성 레벨업 클리커</title>
+<meta name="description" content="클릭 한 번으로 경험치를 쌓아 레벨업하고, 포인트로 클릭파워와 자동클릭을 강화하며, 조건을 채우면 환생해서 처음부터 더 빠르게 레벨을 올리는 방치형 클리커 게임.">
+<style>
+  :root{
+    --bg1:#1a0b2e; --bg2:#0f0c29; --accent:#a855f7; --accent2:#ec4899;
+    --gold:#fbbf24; --exp:#22d3ee; --card:#241539; --card-br:#3d2463;
+    --text:#f3e8ff; --text-dim:#b9a3d9; --danger:#f43f5e; --good:#34d399;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;min-height:100vh;background:linear-gradient(160deg,var(--bg1),var(--bg2));color:var(--text);font-family:'Noto Sans KR',system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;padding:16px;overflow-x:hidden;}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+  .header{width:100%;max-width:480px;text-align:center;margin-bottom:10px;}
+  .header h1{font-size:22px;margin:4px 0;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;}
+  .rebirth-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.4);color:var(--gold);padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;}
+</style>
+<div class="header">
+  <h1>⚡ 무지성 레벨업 클리커 ⚡</h1>
+  <div class="rebirth-badge" id="rebirthBadge">환생 0회 · 배율 x1.00</div>
+</div>
+
+<style>
+  .statbar{width:100%;max-width:480px;background:var(--card);border:1px solid var(--card-br);border-radius:16px;padding:14px 16px;margin-bottom:14px;}
+  .lvl-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+  .lvl-row .lvl{font-size:26px;font-weight:900;color:var(--text);}
+  .lvl-row .lvl span{font-size:14px;color:var(--text-dim);font-weight:500;}
+  .lvl-row .exp-num{font-size:12px;color:var(--text-dim);}
+  .expbar-outer{width:100%;height:14px;background:#1a1130;border-radius:999px;overflow:hidden;border:1px solid var(--card-br);}
+  .expbar-inner{height:100%;background:linear-gradient(90deg,var(--exp),#67e8f9);border-radius:999px;transition:width .15s ease-out;width:0%;}
+  .mini-stats{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--text-dim);}
+  .mini-stats b{color:var(--gold);font-weight:800;}
+</style>
+<div class="statbar">
+  <div class="lvl-row">
+    <div class="lvl">Lv. <span id="levelNum">1</span> <span>레벨</span></div>
+    <div class="exp-num" id="expNum">0 / 10 EXP</div>
+  </div>
+  <div class="expbar-outer"><div class="expbar-inner" id="expBar"></div></div>
+  <div class="mini-stats">
+    <div>💰 골드: <b id="goldNum">0</b></div>
+    <div>👆 클릭파워: <b id="powerNum">1</b></div>
+    <div>🤖 초당: <b id="dpsNum">0</b></div>
+  </div>
+</div>
+
+<style>
+  .click-zone{position:relative;width:220px;height:220px;margin:10px 0 18px;}
+  #clickBtn{width:100%;height:100%;border-radius:50%;border:none;cursor:pointer;
+    background:radial-gradient(circle at 35% 30%,#d946ef,#9333ea 55%,#581c87 100%);
+    box-shadow:0 0 0 6px rgba(168,85,247,.18), 0 14px 30px rgba(168,85,247,.45), inset 0 -8px 18px rgba(0,0,0,.35);
+    color:#fff;font-size:20px;font-weight:900;letter-spacing:1px;
+    transition:transform .06s ease-out;user-select:none;-webkit-tap-highlight-color:transparent;}
+  #clickBtn:active{transform:scale(0.92);}
+  .popup{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);pointer-events:none;
+    font-weight:900;font-size:20px;color:var(--exp);text-shadow:0 2px 6px rgba(0,0,0,.5);
+    animation:floatUp .8s ease-out forwards;}
+  @keyframes floatUp{0%{opacity:1;transform:translate(-50%,-50%) translateY(0) scale(1);}100%{opacity:0;transform:translate(-50%,-50%) translateY(-90px) scale(1.3);}}
+</style>
+<div class="click-zone" id="clickZone">
+  <button id="clickBtn">클릭!<br><span style="font-size:12px;font-weight:600;opacity:.85">EXP 획득</span></button>
+</div>
+
+<style>
+  .section-title{width:100%;max-width:480px;font-size:14px;color:var(--text-dim);margin:6px 0 6px 4px;font-weight:700;}
+  .shop{width:100%;max-width:480px;display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+  .shop-card{background:var(--card);border:1px solid var(--card-br);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .shop-card .info{flex:1;min-width:0;}
+  .shop-card .name{font-weight:800;font-size:14px;margin-bottom:2px;}
+  .shop-card .desc{font-size:12px;color:var(--text-dim);}
+  .buy-btn{flex-shrink:0;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;font-weight:800;font-size:13px;padding:10px 14px;border-radius:10px;cursor:pointer;min-width:92px;text-align:center;}
+  .buy-btn:disabled{background:#2c2240;color:#766a92;cursor:not-allowed;}
+  .buy-btn small{display:block;font-weight:600;opacity:.85;font-size:11px;}
+</style>
+<div class="section-title">🛒 강화 상점 (골드로 구매)</div>
+<div class="shop">
+  <div class="shop-card">
+    <div class="info">
+      <div class="name">👆 클릭파워 강화</div>
+      <div class="desc">클릭 1회당 EXP +<span id="powerGain">1</span> 증가</div>
+    </div>
+    <button class="buy-btn" id="buyPower">구매<small id="powerCost">10G</small></button>
+  </div>
+  <div class="shop-card">
+    <div class="info">
+      <div class="name">🤖 자동 클릭러</div>
+      <div class="desc">초당 자동 EXP +<span id="autoGain">1</span> 획득</div>
+    </div>
+    <button class="buy-btn" id="buyAuto">구매<small id="autoCost">25G</small></button>
+  </div>
+  <div class="shop-card">
+    <div class="info">
+      <div class="name">💰 골드 효율 강화</div>
+      <div class="desc">레벨업 시 획득 골드 +50%</div>
+    </div>
+    <button class="buy-btn" id="buyGold">구매<small id="goldCost">40G</small></button>
+  </div>
+</div>
+
+<style>
+  .rebirth-box{width:100%;max-width:480px;background:linear-gradient(135deg,rgba(251,191,36,.12),rgba(236,72,153,.1));border:1px solid rgba(251,191,36,.45);border-radius:16px;padding:14px 16px;margin-bottom:20px;text-align:center;}
+  .rebirth-box h3{margin:0 0 6px;font-size:16px;color:var(--gold);}
+  .rebirth-box p{margin:0 0 10px;font-size:12px;color:var(--text-dim);line-height:1.5;}
+  #rebirthBtn{background:linear-gradient(135deg,var(--gold),#f59e0b);border:none;color:#2a1a00;font-weight:900;font-size:14px;padding:12px 22px;border-radius:12px;cursor:pointer;}
+  #rebirthBtn:disabled{background:#2c2240;color:#766a92;cursor:not-allowed;}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2a1a4d;border:1px solid var(--accent);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+  .reset-link{font-size:11px;color:#6b5a8a;text-decoration:underline;cursor:pointer;margin-top:4px;background:none;border:none;}
+  footer{width:100%;max-width:480px;text-align:center;font-size:11px;color:#564877;margin-top:10px;}
+  footer a{color:#8b6fc4;}
+</style>
+<div class="rebirth-box">
+  <h3>✨ 환생 (Rebirth)</h3>
+  <p>레벨 <b id="rebirthReq">20</b> 달성 시 환생 가능! 환생하면 레벨·골드·강화가 초기화되지만<br>영구 배율이 +10%p 늘어나 다음 판은 훨씬 빨리 올라갑니다.</p>
+  <button id="rebirthBtn">환생하기</button>
+</div>
+<button class="reset-link" id="resetBtn">진행 상황 전체 초기화</button>
+<div class="toast" id="toast"></div>
+<footer><a href="../index.html">← 돌아가기</a></footer>
+
+<script>
+(function(){
+  'use strict';
+  var SAVE_KEY = 'mujisung_clicker_save_v1';
+
+  var state = {
+    level: 1,
+    exp: 0,
+    gold: 0,
+    clickPower: 1,
+    autoPower: 0,
+    powerLevel: 0,
+    autoLevel: 0,
+    goldLevel: 0,
+    rebirths: 0
+  };
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(SAVE_KEY);
+      if(raw){
+        var saved = JSON.parse(raw);
+        for(var k in state){ if(saved.hasOwnProperty(k)) state[k] = saved[k]; }
+      }
+    }catch(e){}
+  }
+  function save(){
+    try{ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  function multiplier(){ return 1 + state.rebirths * 0.10; }
+  function expToNext(level){ return Math.floor(10 * Math.pow(level, 1.45)); }
+  function rebirthRequirement(){ return 20 + state.rebirths * 5; }
+  function powerCost(){ return Math.floor(10 * Math.pow(1.22, state.powerLevel)); }
+  function autoCost(){ return Math.floor(25 * Math.pow(1.28, state.autoLevel)); }
+  function goldCost(){ return Math.floor(40 * Math.pow(1.35, state.goldLevel)); }
+  function goldBonusMult(){ return 1 + state.goldLevel * 0.5; }
+
+  var el = {
+    levelNum: document.getElementById('levelNum'),
+    expNum: document.getElementById('expNum'),
+    expBar: document.getElementById('expBar'),
+    goldNum: document.getElementById('goldNum'),
+    powerNum: document.getElementById('powerNum'),
+    dpsNum: document.getElementById('dpsNum'),
+    rebirthBadge: document.getElementById('rebirthBadge'),
+    clickBtn: document.getElementById('clickBtn'),
+    clickZone: document.getElementById('clickZone'),
+    powerGain: document.getElementById('powerGain'),
+    autoGain: document.getElementById('autoGain'),
+    powerCost: document.getElementById('powerCost'),
+    autoCost: document.getElementById('autoCost'),
+    goldCost: document.getElementById('goldCost'),
+    buyPower: document.getElementById('buyPower'),
+    buyAuto: document.getElementById('buyAuto'),
+    buyGold: document.getElementById('buyGold'),
+    rebirthReq: document.getElementById('rebirthReq'),
+    rebirthBtn: document.getElementById('rebirthBtn'),
+    resetBtn: document.getElementById('resetBtn'),
+    toast: document.getElementById('toast')
+  };
+
+  function fmt(n){
+    n = Math.floor(n);
+    if(n >= 1e9) return (n/1e9).toFixed(2)+'B';
+    if(n >= 1e6) return (n/1e6).toFixed(2)+'M';
+    if(n >= 1e3) return n.toLocaleString('ko-KR');
+    return String(n);
+  }
+
+  var toastTimer = null;
+  function showToast(msg){
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.toast.classList.remove('show'); }, 1600);
+  }
+
+  function goldPerLevel(level){
+    return Math.floor((5 + level * 2) * goldBonusMult());
+  }
+
+  function addExp(amount){
+    state.exp += amount;
+    var need = expToNext(state.level);
+    var leveled = false;
+    while(state.exp >= need){
+      state.exp -= need;
+      state.level += 1;
+      state.gold += goldPerLevel(state.level);
+      leveled = true;
+      need = expToNext(state.level);
+    }
+    if(leveled) showToast('🎉 레벨 업! Lv.' + state.level);
+    render();
+    save();
+  }
+
+  function render(){
+    var need = expToNext(state.level);
+    el.levelNum.textContent = state.level;
+    el.expNum.textContent = fmt(state.exp) + ' / ' + fmt(need) + ' EXP';
+    el.expBar.style.width = Math.min(100, (state.exp/need*100)) + '%';
+    el.goldNum.textContent = fmt(state.gold);
+    el.powerNum.textContent = (state.clickPower * multiplier()).toFixed(1);
+    el.dpsNum.textContent = (state.autoPower * multiplier()).toFixed(1);
+    el.rebirthBadge.textContent = '환생 ' + state.rebirths + '회 · 배율 x' + multiplier().toFixed(2);
+
+    el.powerGain.textContent = '1';
+    el.autoGain.textContent = '1';
+    el.powerCost.textContent = fmt(powerCost()) + 'G';
+    el.autoCost.textContent = fmt(autoCost()) + 'G';
+    el.goldCost.textContent = fmt(goldCost()) + 'G';
+    el.buyPower.disabled = state.gold < powerCost();
+    el.buyAuto.disabled = state.gold < autoCost();
+    el.buyGold.disabled = state.gold < goldCost();
+
+    var req = rebirthRequirement();
+    el.rebirthReq.textContent = req;
+    el.rebirthBtn.disabled = state.level < req;
+    el.rebirthBtn.textContent = state.level < req ? ('환생하기 (Lv.' + req + ' 필요)') : '환생하기 ✨';
+  }
+
+  function spawnPopup(text){
+    var p = document.createElement('div');
+    p.className = 'popup';
+    p.textContent = text;
+    p.style.left = (45 + Math.random()*10) + '%';
+    el.clickZone.appendChild(p);
+    setTimeout(function(){ p.remove(); }, 800);
+  }
+
+  el.clickBtn.addEventListener('click', function(){
+    var gain = state.clickPower * multiplier();
+    addExp(gain);
+    spawnPopup('+' + fmt(gain) + ' EXP');
+  });
+
+  el.buyPower.addEventListener('click', function(){
+    var cost = powerCost();
+    if(state.gold < cost) return;
+    state.gold -= cost;
+    state.powerLevel += 1;
+    state.clickPower += 1;
+    render(); save();
+    showToast('👆 클릭파워 강화 완료!');
+  });
+
+  el.buyAuto.addEventListener('click', function(){
+    var cost = autoCost();
+    if(state.gold < cost) return;
+    state.gold -= cost;
+    state.autoLevel += 1;
+    state.autoPower += 1;
+    render(); save();
+    showToast('🤖 자동 클릭러 강화 완료!');
+  });
+
+  el.buyGold.addEventListener('click', function(){
+    var cost = goldCost();
+    if(state.gold < cost) return;
+    state.gold -= cost;
+    state.goldLevel += 1;
+    render(); save();
+    showToast('💰 골드 효율 강화 완료!');
+  });
+
+  el.rebirthBtn.addEventListener('click', function(){
+    var req = rebirthRequirement();
+    if(state.level < req) return;
+    state.rebirths += 1;
+    state.level = 1;
+    state.exp = 0;
+    state.gold = 0;
+    state.clickPower = 1;
+    state.autoPower = 0;
+    state.powerLevel = 0;
+    state.autoLevel = 0;
+    state.goldLevel = 0;
+    render(); save();
+    showToast('✨ 환생 완료! 영구 배율 x' + multiplier().toFixed(2));
+  });
+
+  el.resetBtn.addEventListener('click', function(){
+    if(!confirm('정말 모든 진행 상황(환생 포함)을 초기화할까요?')) return;
+    state = { level:1, exp:0, gold:0, clickPower:1, autoPower:0, powerLevel:0, autoLevel:0, goldLevel:0, rebirths:0 };
+    render(); save();
+    showToast('진행 상황이 초기화되었습니다.');
+  });
+
+  var lastTick = Date.now();
+  setInterval(function(){
+    var now = Date.now();
+    var dt = (now - lastTick) / 1000;
+    lastTick = now;
+    if(state.autoPower > 0){
+      addExp(state.autoPower * multiplier() * dt);
+    }
+  }, 200);
+
+  load();
+  render();
+})();
+</script>
+
+</body>
+</html>
